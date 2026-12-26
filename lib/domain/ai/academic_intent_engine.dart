@@ -65,8 +65,13 @@ class AcademicIntentEngine {
     final timeText = _extractTime(message);
     final gradeValue = _extractGrade(message);
 
-    if (_containsAny(
-        lower, ['مذاكرة', 'خطة مذاكرة', 'توزيع', 'دراسة', 'study plan'])) {
+    if (_containsAny(lower, [
+      'مذاكرة',
+      'خطة مذاكرة',
+      'توزيع',
+      'دراسة',
+      'study plan',
+    ])) {
       return ParsedAcademicIntent(
         intent: AcademicIntent.studyPlanRequest,
         context: AcademicIntentContext(
@@ -77,13 +82,20 @@ class AcademicIntentEngine {
         ),
         responseHint: 'سأوزع لك خطة مذاكرة منطقية حسب الوقت المتاح.',
         needsFollowUp: courseName == null,
-        followUpQuestion:
-            courseName == null ? 'أي مادة تريد أن أضع لها خطة المذاكرة؟' : null,
+        followUpQuestion: courseName == null
+            ? 'أي مادة تريد أن أضع لها خطة المذاكرة؟'
+            : null,
       );
     }
 
-    if (_containsAny(
-        lower, ['محاضرة', 'جدول', 'schedule', 'الساعة', 'حصة', 'lecture'])) {
+    if (_containsAny(lower, [
+      'محاضرة',
+      'جدول',
+      'schedule',
+      'الساعة',
+      'حصة',
+      'lecture',
+    ])) {
       return ParsedAcademicIntent(
         intent: AcademicIntent.addSchedule,
         context: AcademicIntentContext(
@@ -100,8 +112,14 @@ class AcademicIntentEngine {
       );
     }
 
-    if (_containsAny(
-        lower, ['مهمة', 'task', 'تذكير', 'أضف', 'إضافة', 'add task'])) {
+    if (_containsAny(lower, [
+      'مهمة',
+      'task',
+      'تذكير',
+      'أضف',
+      'إضافة',
+      'add task',
+    ])) {
       _lastCourseName = courseName ?? _lastCourseName;
       return ParsedAcademicIntent(
         intent: AcademicIntent.createTask,
@@ -113,13 +131,20 @@ class AcademicIntentEngine {
         ),
         responseHint: 'سأنشئ المهمة وربطها بالمادة إن أمكن.',
         needsFollowUp: courseName == null,
-        followUpQuestion:
-            courseName == null ? 'في أي مادة تريد إنشاء المهمة؟' : null,
+        followUpQuestion: courseName == null
+            ? 'في أي مادة تريد إنشاء المهمة؟'
+            : null,
       );
     }
 
-    if (_containsAny(
-        lower, ['اختبار', 'امتحان', 'exam', 'باقي', 'كم باقي', 'تاريخ'])) {
+    if (_containsAny(lower, [
+      'اختبار',
+      'امتحان',
+      'exam',
+      'باقي',
+      'كم باقي',
+      'تاريخ',
+    ])) {
       return ParsedAcademicIntent(
         intent: AcademicIntent.queryExams,
         context: AcademicIntentContext(
@@ -132,8 +157,14 @@ class AcademicIntentEngine {
       );
     }
 
-    if (_containsAny(
-        lower, ['معدل', 'gpa', 'توقع', 'درجة', 'grade', 'مجموع'])) {
+    if (_containsAny(lower, [
+      'معدل',
+      'gpa',
+      'توقع',
+      'درجة',
+      'grade',
+      'مجموع',
+    ])) {
       return ParsedAcademicIntent(
         intent: AcademicIntent.calculateGpa,
         context: AcademicIntentContext(
@@ -146,8 +177,13 @@ class AcademicIntentEngine {
       );
     }
 
-    if (_containsAny(
-        lower, ['غياب', 'حضور', 'attendance', 'حرمان', 'failed'])) {
+    if (_containsAny(lower, [
+      'غياب',
+      'حضور',
+      'attendance',
+      'حرمان',
+      'failed',
+    ])) {
       return ParsedAcademicIntent(
         intent: AcademicIntent.attendanceCheck,
         context: AcademicIntentContext(
@@ -156,8 +192,9 @@ class AcademicIntentEngine {
         ),
         responseHint: 'سأقيّم نسبة الحضور وأوضحك نقطة الخطر.',
         needsFollowUp: courseName == null,
-        followUpQuestion:
-            courseName == null ? 'في أي مادة تريد فحص نسبة الحضور؟' : null,
+        followUpQuestion: courseName == null
+            ? 'في أي مادة تريد فحص نسبة الحضور؟'
+            : null,
       );
     }
 

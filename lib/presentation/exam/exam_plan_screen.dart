@@ -11,10 +11,7 @@ import '../../features/exam/presentation/providers/exam_provider.dart';
 class ExamPlanScreen extends ConsumerStatefulWidget {
   final CourseUseCases courseUseCases;
 
-  const ExamPlanScreen({
-    super.key,
-    required this.courseUseCases,
-  });
+  const ExamPlanScreen({super.key, required this.courseUseCases});
 
   @override
   ConsumerState<ExamPlanScreen> createState() => _ExamPlanScreenState();
@@ -59,11 +56,7 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
     }
     final course = _courses.firstWhere(
       (item) => item.id == exam.courseId,
-      orElse: () => const CourseEntity(
-        name: 'عام',
-        instructor: '',
-        code: '',
-      ),
+      orElse: () => const CourseEntity(name: 'عام', instructor: '', code: ''),
     );
     return course.name;
   }
@@ -109,15 +102,18 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
   ExamEntity? _nearestExam() {
     final exams = ref.watch(examListProvider).exams;
     if (exams.isEmpty) return null;
-    final futureExams =
-        exams.where((exam) => exam.examDate.isAfter(DateTime.now())).toList();
+    final futureExams = exams
+        .where((exam) => exam.examDate.isAfter(DateTime.now()))
+        .toList();
     if (futureExams.isEmpty) return exams.first;
     futureExams.sort((a, b) => a.examDate.compareTo(b.examDate));
     return futureExams.first;
   }
 
-  Future<void> _pickDateTime(
-      {DateTime? initial, required Function(DateTime) onPicked}) async {
+  Future<void> _pickDateTime({
+    DateTime? initial,
+    required Function(DateTime) onPicked,
+  }) async {
     final now = DateTime.now();
     final initialDate = initial ?? now;
     final date = await showDatePicker(
@@ -132,13 +128,7 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
       initialTime: TimeOfDay.fromDateTime(initialDate),
     );
     if (time == null) return;
-    onPicked(DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    ));
+    onPicked(DateTime(date.year, date.month, date.day, time.hour, time.minute));
   }
 
   Future<void> _openExamEditor({ExamEntity? exam}) async {
@@ -146,12 +136,15 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
     final existingExam = exam;
     final isEditing = existingExam != null;
     final selectedCourseId = existingExam?.courseId ?? _courses.firstOrNull?.id;
-    final controllerTitle =
-        TextEditingController(text: existingExam?.title ?? '');
-    final controllerLocation =
-        TextEditingController(text: existingExam?.location ?? '');
-    final controllerNotes =
-        TextEditingController(text: existingExam?.notes ?? '');
+    final controllerTitle = TextEditingController(
+      text: existingExam?.title ?? '',
+    );
+    final controllerLocation = TextEditingController(
+      text: existingExam?.location ?? '',
+    );
+    final controllerNotes = TextEditingController(
+      text: existingExam?.notes ?? '',
+    );
     DateTime selectedDate =
         existingExam?.examDate ?? DateTime.now().add(const Duration(days: 7));
     int? selectedCourse = existingExam?.courseId ?? selectedCourseId;
@@ -174,7 +167,9 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                         decoration: const InputDecoration(labelText: 'المادة'),
                         items: [
                           const DropdownMenuItem<int?>(
-                              value: null, child: Text('بدون مادة')),
+                            value: null,
+                            child: Text('بدون مادة'),
+                          ),
                           ..._courses.map(
                             (course) => DropdownMenuItem<int?>(
                               value: course.id,
@@ -188,8 +183,9 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: controllerTitle,
-                        decoration:
-                            const InputDecoration(labelText: 'عنوان الامتحان'),
+                        decoration: const InputDecoration(
+                          labelText: 'عنوان الامتحان',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       InkWell(
@@ -202,7 +198,9 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 14),
+                            horizontal: 12,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.grey.shade300),
                             borderRadius: BorderRadius.circular(12),
@@ -254,9 +252,9 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
     if (shouldSave != true || !mounted) return;
     final title = controllerTitle.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أدخل عنوان الامتحان.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('أدخل عنوان الامتحان.')));
       return;
     }
 
@@ -274,11 +272,8 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
       courseName: _courses
           .firstWhere(
             (course) => course.id == selectedCourse,
-            orElse: () => const CourseEntity(
-              name: 'عام',
-              instructor: '',
-              code: '',
-            ),
+            orElse: () =>
+                const CourseEntity(name: 'عام', instructor: '', code: ''),
           )
           .name,
       colorHex: _courses
@@ -331,10 +326,12 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              _courseColorForExam(nearest)
-                                  .withValues(alpha: 0.92),
-                              _courseColorForExam(nearest)
-                                  .withValues(alpha: 0.72),
+                              _courseColorForExam(
+                                nearest,
+                              ).withValues(alpha: 0.92),
+                              _courseColorForExam(
+                                nearest,
+                              ).withValues(alpha: 0.72),
                             ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -352,16 +349,19 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                                     color: Colors.white.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: const Icon(Icons.timer_outlined,
-                                      color: Colors.white),
+                                  child: const Icon(
+                                    Icons.timer_outlined,
+                                    color: Colors.white,
+                                  ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     'القادم',
                                     style: TextStyle(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.9),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -373,7 +373,9 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(999),
@@ -400,8 +402,11 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today_outlined,
-                                    color: Colors.white70, size: 18),
+                                const Icon(
+                                  Icons.calendar_today_outlined,
+                                  color: Colors.white70,
+                                  size: 18,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   '${nearest.examDate.year}-${nearest.examDate.month.toString().padLeft(2, '0')}-${nearest.examDate.day.toString().padLeft(2, '0')} • ${nearest.examDate.hour.toString().padLeft(2, '0')}:${nearest.examDate.minute.toString().padLeft(2, '0')}',
@@ -432,13 +437,18 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                         ),
                         child: Column(
                           children: [
-                            Icon(Icons.event_busy_outlined,
-                                size: 48, color: Colors.grey.shade400),
+                            Icon(
+                              Icons.event_busy_outlined,
+                              size: 48,
+                              color: Colors.grey.shade400,
+                            ),
                             const SizedBox(height: 12),
                             const Text(
                               'لا توجد امتحانات مضافة بعد',
                               style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold),
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Text(
@@ -453,10 +463,8 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                       const SizedBox(height: 14),
                       Text(
                         'كل الامتحانات',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       ...examState.exams.map((exam) {
@@ -485,16 +493,21 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                             ),
                             children: [
                               Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  0,
+                                  16,
+                                  16,
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       children: [
                                         const Icon(
-                                            Icons.calendar_today_outlined,
-                                            size: 18),
+                                          Icons.calendar_today_outlined,
+                                          size: 18,
+                                        ),
                                         const SizedBox(width: 8),
                                         Text(
                                           '${exam.examDate.year}-${exam.examDate.month.toString().padLeft(2, '0')}-${exam.examDate.day.toString().padLeft(2, '0')} • ${exam.examDate.hour.toString().padLeft(2, '0')}:${exam.examDate.minute.toString().padLeft(2, '0')}',
@@ -506,8 +519,10 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                                       const SizedBox(height: 8),
                                       Row(
                                         children: [
-                                          const Icon(Icons.location_on_outlined,
-                                              size: 18),
+                                          const Icon(
+                                            Icons.location_on_outlined,
+                                            size: 18,
+                                          ),
                                           const SizedBox(width: 8),
                                           Expanded(child: Text(exam.location!)),
                                         ],
@@ -520,8 +535,10 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          const Icon(Icons.note_outlined,
-                                              size: 18),
+                                          const Icon(
+                                            Icons.note_outlined,
+                                            size: 18,
+                                          ),
                                           const SizedBox(width: 8),
                                           Expanded(child: Text(exam.notes!)),
                                         ],
@@ -539,25 +556,30 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                                         const SizedBox(width: 8),
                                         TextButton.icon(
                                           onPressed: () async {
-                                            final confirmed =
-                                                await showDialog<bool>(
+                                            final confirmed = await showDialog<bool>(
                                               context: context,
                                               builder: (context) => AlertDialog(
-                                                title:
-                                                    const Text('تأكيد الحذف'),
+                                                title: const Text(
+                                                  'تأكيد الحذف',
+                                                ),
                                                 content: Text(
-                                                    'هل تريد حذف امتحان "${exam.title}"؟'),
+                                                  'هل تريد حذف امتحان "${exam.title}"؟',
+                                                ),
                                                 actions: [
                                                   TextButton(
                                                     onPressed: () =>
                                                         Navigator.pop(
-                                                            context, false),
+                                                          context,
+                                                          false,
+                                                        ),
                                                     child: const Text('إلغاء'),
                                                   ),
                                                   ElevatedButton(
                                                     onPressed: () =>
                                                         Navigator.pop(
-                                                            context, true),
+                                                          context,
+                                                          true,
+                                                        ),
                                                     child: const Text('حذف'),
                                                   ),
                                                 ],
@@ -566,12 +588,14 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
                                             if (confirmed == true) {
                                               await ref
                                                   .read(
-                                                      examListProvider.notifier)
+                                                    examListProvider.notifier,
+                                                  )
                                                   .deleteExam(exam.id!);
                                             }
                                           },
-                                          icon:
-                                              const Icon(Icons.delete_outline),
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
                                           label: const Text('حذف'),
                                         ),
                                       ],

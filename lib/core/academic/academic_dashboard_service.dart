@@ -47,7 +47,8 @@ class AcademicDashboardService {
     final pendingTasks = tasks.length - completedTasks;
     final urgentTasks = tasks
         .where(
-            (task) => !task.isCompleted && task.priority == TaskPriority.urgent)
+          (task) => !task.isCompleted && task.priority == TaskPriority.urgent,
+        )
         .length;
 
     final gradedPercentages = courses
@@ -58,11 +59,13 @@ class AcademicDashboardService {
         ? 0.0
         : gradedPercentages.reduce((a, b) => a + b) / gradedPercentages.length;
 
-    final upcomingExams =
-        exams.where((exam) => exam.examDate.isAfter(DateTime.now())).length;
+    final upcomingExams = exams
+        .where((exam) => exam.examDate.isAfter(DateTime.now()))
+        .length;
 
-    final taskCompletionRate =
-        tasks.isEmpty ? 0.0 : (completedTasks / tasks.length) * 100;
+    final taskCompletionRate = tasks.isEmpty
+        ? 0.0
+        : (completedTasks / tasks.length) * 100;
 
     String focusMessage;
     if (pendingTasks == 0) {
@@ -87,16 +90,16 @@ class AcademicDashboardService {
     final healthScore = tasks.isEmpty && courses.isEmpty
         ? 0.0
         : ((taskCompletionRate * 0.55) + ((averageCourseScore / 100) * 45))
-            .clamp(0, 100)
-            .toDouble();
+              .clamp(0, 100)
+              .toDouble();
 
     final nextPriorityAction = urgentTasks > 0
         ? 'حل المهمة العاجلة أولاً، ثم استأنف مراجعة اليوم.'
         : upcomingExams > 0
-            ? 'خصص 45 دقيقة لمراجعة $upcomingExams اختبار/اختبارات قادمة.'
-            : pendingTasks > 0
-                ? 'اكمل المهمة التالية وأغلق الحلقة الحالية.'
-                : 'أنت في حالة ممتازة؛ حافظ على التوازن بين المراجعة والراحة.';
+        ? 'خصص 45 دقيقة لمراجعة $upcomingExams اختبار/اختبارات قادمة.'
+        : pendingTasks > 0
+        ? 'اكمل المهمة التالية وأغلق الحلقة الحالية.'
+        : 'أنت في حالة ممتازة؛ حافظ على التوازن بين المراجعة والراحة.';
 
     final recommendedFocusBlock = atRiskCourses.isNotEmpty
         ? 'ركز أولاً على: ${atRiskCourses.join(' • ')}'

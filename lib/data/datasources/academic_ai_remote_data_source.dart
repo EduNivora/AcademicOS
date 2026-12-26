@@ -21,9 +21,8 @@ class AcademicAiRemoteDataSource {
   AcademicAiRemoteDataSource({
     PlatformHttpRequest? request,
     String baseUrl = EdunivoraApiConfig.aiBaseUrl,
-  })  : _request = request ?? platformRequest,
-        _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
-
+  }) : _request = request ?? platformRequest,
+       _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
 
   Future<bool> isConfigured() async {
     try {
@@ -55,7 +54,8 @@ class AcademicAiRemoteDataSource {
         'سجّل الدخول لاستخراج الجدول من الصورة.',
       );
     }
-    if (imageBytes.isEmpty || imageBytes.length > 8 * 1024 * 1024 ||
+    if (imageBytes.isEmpty ||
+        imageBytes.length > 8 * 1024 * 1024 ||
         !const {'image/jpeg', 'image/png', 'image/webp'}.contains(mimeType)) {
       throw const AcademicAiRemoteException(
         400,
@@ -96,7 +96,9 @@ class AcademicAiRemoteDataSource {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final error = decoded['error'];
-      final code = error is Map ? error['code']?.toString() ?? 'ai_error' : 'ai_error';
+      final code = error is Map
+          ? error['code']?.toString() ?? 'ai_error'
+          : 'ai_error';
       final message = error is Map
           ? error['message']?.toString() ?? 'تعذر استخراج الجدول.'
           : 'تعذر استخراج الجدول.';
@@ -162,7 +164,9 @@ class AcademicAiRemoteDataSource {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final error = decoded['error'];
-      final code = error is Map ? error['code']?.toString() ?? 'ai_error' : 'ai_error';
+      final code = error is Map
+          ? error['code']?.toString() ?? 'ai_error'
+          : 'ai_error';
       final message = error is Map
           ? error['message']?.toString() ?? 'تعذر تنفيذ الطلب.'
           : 'تعذر تنفيذ الطلب.';

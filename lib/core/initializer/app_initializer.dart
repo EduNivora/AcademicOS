@@ -10,8 +10,7 @@ import '../../data/database/database_helper.dart';
 /// failure to block startup incorrectly reported healthy SQLite as unavailable.
 class AppInitializer {
   AppInitializer({Future<void> Function()? initializeDatabase})
-    : _initializeDatabase =
-          initializeDatabase ?? _initializePersistentDatabase;
+    : _initializeDatabase = initializeDatabase ?? _initializePersistentDatabase;
 
   final Future<void> Function() _initializeDatabase;
 

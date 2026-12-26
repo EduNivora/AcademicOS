@@ -20,7 +20,8 @@ class EdunivoraApiConfig {
   );
 
   static const int oauthLoopbackPort = 43821;
-  static const String oauthLoopbackOrigin = 'http://localhost:$oauthLoopbackPort';
+  static const String oauthLoopbackOrigin =
+      'http://localhost:$oauthLoopbackPort';
   static const String oauthCallbackPath = '/auth/callback';
   static const String oauthErrorPath = '/auth/error';
   static const String oauthDeepLinkScheme = 'edunivora';

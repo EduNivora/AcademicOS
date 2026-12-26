@@ -13,7 +13,9 @@ class AppTheme {
   static const Color primaryStrong = Color(0xFF1E3A8A); // 10.36:1 on #FFFFFF
   static const Color primaryTint = Color(0xFFEFF6FF);
   static const Color primarySoft = Color(0xFFDBEAFE);
-  static const Color accent = Color(0xFFE5850A); // Pair ONLY with #0F2958 (5.20:1)
+  static const Color accent = Color(
+    0xFFE5850A,
+  ); // Pair ONLY with #0F2958 (5.20:1)
   static const Color accentDeep = Color(0xFFD97706);
   static const Color accentTextLight = Color(0xFFB45309); // 5.02:1 on #FFFFFF
   static const Color amberBadgeBg = Color(0xFFFEF3C7);
@@ -445,14 +447,8 @@ class AppTheme {
           color: textPrimary,
           fontWeight: FontWeight.w800,
         ),
-        titleLarge: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w800,
-        ),
-        titleMedium: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w700,
-        ),
+        titleLarge: TextStyle(color: textPrimary, fontWeight: FontWeight.w800),
+        titleMedium: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         bodyLarge: TextStyle(color: textPrimary),
         bodyMedium: TextStyle(color: textSecondary),
         bodySmall: TextStyle(color: textMuted),

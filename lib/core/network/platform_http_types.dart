@@ -10,10 +10,11 @@ class PlatformHttpResponse {
   });
 }
 
-typedef PlatformHttpRequest = Future<PlatformHttpResponse> Function(
-  Uri uri, {
-  required String method,
-  required Map<String, String> headers,
-  String? body,
-  required bool withCredentials,
-});
+typedef PlatformHttpRequest =
+    Future<PlatformHttpResponse> Function(
+      Uri uri, {
+      required String method,
+      required Map<String, String> headers,
+      String? body,
+      required bool withCredentials,
+    });

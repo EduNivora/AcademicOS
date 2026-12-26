@@ -6,10 +6,7 @@ import '../../domain/usecases/auth_use_cases.dart';
 class AdminAnnouncementsScreen extends StatefulWidget {
   final AuthUseCases authUseCases;
 
-  const AdminAnnouncementsScreen({
-    super.key,
-    required this.authUseCases,
-  });
+  const AdminAnnouncementsScreen({super.key, required this.authUseCases});
 
   @override
   State<AdminAnnouncementsScreen> createState() =>
@@ -55,10 +52,7 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
     }
     try {
       final token = await _requireToken();
-      final items = await _source.list(
-        accessToken: token,
-        status: _status,
-      );
+      final items = await _source.list(accessToken: token, status: _status);
       if (!mounted) return;
       setState(() {
         _items = items;
@@ -82,10 +76,12 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
   }
 
   Future<void> _editAnnouncement({Map<String, dynamic>? item}) async {
-    final titleController =
-        TextEditingController(text: item?['title']?.toString() ?? '');
-    final bodyController =
-        TextEditingController(text: item?['body']?.toString() ?? '');
+    final titleController = TextEditingController(
+      text: item?['title']?.toString() ?? '',
+    );
+    final bodyController = TextEditingController(
+      text: item?['body']?.toString() ?? '',
+    );
     final formKey = GlobalKey<FormState>();
     final shouldSave = await showDialog<bool>(
       context: context,
@@ -102,11 +98,12 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                   TextFormField(
                     controller: titleController,
                     maxLength: 180,
-                    decoration: const InputDecoration(labelText: 'عنوان التعميم'),
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'أدخل عنوان التعميم'
-                            : null,
+                    decoration: const InputDecoration(
+                      labelText: 'عنوان التعميم',
+                    ),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'أدخل عنوان التعميم'
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -118,10 +115,9 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                       labelText: 'نص التعميم',
                       alignLabelWithHint: true,
                     ),
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'أدخل نص التعميم'
-                            : null,
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'أدخل نص التعميم'
+                        : null,
                   ),
                 ],
               ),
@@ -163,9 +159,9 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
         );
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ المسودة.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('تم حفظ المسودة.')));
       await _load();
     } catch (error) {
       if (!mounted) return;
@@ -246,13 +242,13 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
   }
 
   void _showError(Object error) {
-    final message = error is AdminAnnouncementsException &&
-            error.statusCode == 403
+    final message =
+        error is AdminAnnouncementsException && error.statusCode == 403
         ? 'هذا الحساب لا يملك صلاحية الإدارة.'
         : 'تعذّر تنفيذ العملية. تحقق من الصلاحيات والاتصال.';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -359,19 +355,15 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                                   ),
                                 if (isDraft)
                                   FilledButton.tonalIcon(
-                                    onPressed: () => _changeStatus(
-                                      item,
-                                      publish: true,
-                                    ),
+                                    onPressed: () =>
+                                        _changeStatus(item, publish: true),
                                     icon: const Icon(Icons.publish),
                                     label: const Text('نشر'),
                                   ),
                                 if (item['status'] != 'archived')
                                   TextButton.icon(
-                                    onPressed: () => _changeStatus(
-                                      item,
-                                      publish: false,
-                                    ),
+                                    onPressed: () =>
+                                        _changeStatus(item, publish: false),
                                     icon: const Icon(Icons.archive_outlined),
                                     label: const Text('أرشفة'),
                                   ),

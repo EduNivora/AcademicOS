@@ -165,30 +165,34 @@ void main() {
     });
 
     test(
-        'computes reminder date from due date when no explicit reminder time is set',
-        () {
-      final dueDate = DateTime(2026, 1, 10, 9, 0);
+      'computes reminder date from due date when no explicit reminder time is set',
+      () {
+        final dueDate = DateTime(2026, 1, 10, 9, 0);
 
-      final reminderDate = NotificationService.resolveReminderDate(
-        reminderEnabled: true,
-        dueDate: dueDate,
-        reminderDate: null,
-        reminderOffsetMinutes: 30,
-      );
+        final reminderDate = NotificationService.resolveReminderDate(
+          reminderEnabled: true,
+          dueDate: dueDate,
+          reminderDate: null,
+          reminderOffsetMinutes: 30,
+        );
 
-      expect(reminderDate, dueDate.subtract(const Duration(minutes: 30)));
-    });
+        expect(reminderDate, dueDate.subtract(const Duration(minutes: 30)));
+      },
+    );
 
-    test('subtracts the selected offset from a one-off course lecture time', () {
-      final lectureDate = DateTime(2026, 1, 10, 9, 0);
-      final reminderDate = NotificationService.resolveCourseReminderDate(
-        reminderEnabled: true,
-        lectureDate: lectureDate,
-        reminderOffsetMinutes: 15,
-      );
+    test(
+      'subtracts the selected offset from a one-off course lecture time',
+      () {
+        final lectureDate = DateTime(2026, 1, 10, 9, 0);
+        final reminderDate = NotificationService.resolveCourseReminderDate(
+          reminderEnabled: true,
+          lectureDate: lectureDate,
+          reminderOffsetMinutes: 15,
+        );
 
-      expect(reminderDate, lectureDate.subtract(const Duration(minutes: 15)));
-    });
+        expect(reminderDate, lectureDate.subtract(const Duration(minutes: 15)));
+      },
+    );
 
     test('does not schedule a one-off course reminder when disabled', () {
       expect(
@@ -202,21 +206,22 @@ void main() {
     });
 
     test(
-        'computes the next lecture reminder time from weekday and lecture time',
-        () {
-      final now = DateTime(2026, 1, 6, 8, 0);
+      'computes the next lecture reminder time from weekday and lecture time',
+      () {
+        final now = DateTime(2026, 1, 6, 8, 0);
 
-      final reminderAt = NotificationService.resolveLectureReminderDate(
-        now: now,
-        weekdayName: 'الثلاثاء',
-        startTime: '09:30',
-        reminderOffsetMinutes: 15,
-      );
+        final reminderAt = NotificationService.resolveLectureReminderDate(
+          now: now,
+          weekdayName: 'الثلاثاء',
+          startTime: '09:30',
+          reminderOffsetMinutes: 15,
+        );
 
-      expect(reminderAt, isNotNull);
-      expect(reminderAt!.weekday, 2);
-      expect(reminderAt.hour, 9);
-      expect(reminderAt.minute, 15);
-    });
+        expect(reminderAt, isNotNull);
+        expect(reminderAt!.weekday, 2);
+        expect(reminderAt.hour, 9);
+        expect(reminderAt.minute, 15);
+      },
+    );
   });
 }

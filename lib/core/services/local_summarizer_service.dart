@@ -17,18 +17,57 @@ class LocalSummarizerService {
   static final LocalSummarizerService instance = LocalSummarizerService._();
 
   static final Set<String> _stopwords = {
-    'و', 'في', 'على', 'من', 'إلى', 'عن', 'أن', 'فيه', 'فيها', 'هو', 'هي', 'هذا', 'هذه',
-    'مع', 'كان', 'كما', 'ما', 'لم', 'لن', 'قد', 'كل', 'بين', 'بعد', 'قبل', 'حتى',
-    'the', 'is', 'in', 'and', 'of', 'to', 'a', 'for', 'on', 'with', 'that', 'this',
+    'و',
+    'في',
+    'على',
+    'من',
+    'إلى',
+    'عن',
+    'أن',
+    'فيه',
+    'فيها',
+    'هو',
+    'هي',
+    'هذا',
+    'هذه',
+    'مع',
+    'كان',
+    'كما',
+    'ما',
+    'لم',
+    'لن',
+    'قد',
+    'كل',
+    'بين',
+    'بعد',
+    'قبل',
+    'حتى',
+    'the',
+    'is',
+    'in',
+    'and',
+    'of',
+    'to',
+    'a',
+    'for',
+    'on',
+    'with',
+    'that',
+    'this',
   };
 
-  static final RegExp _tokenRegExp =
-      RegExp(r"[A-Za-z0-9\u0600-\u06FF']+", caseSensitive: false);
+  static final RegExp _tokenRegExp = RegExp(
+    r"[A-Za-z0-9\u0600-\u06FF']+",
+    caseSensitive: false,
+  );
 
   static final RegExp _sentenceRegExp = RegExp(r'[^.!?؟;]+[.!?؟;]?');
 
-  Future<Summary> summarize(String text,
-      {int maxSentences = 5, int maxConcepts = 8}) async {
+  Future<Summary> summarize(
+    String text, {
+    int maxSentences = 5,
+    int maxConcepts = 8,
+  }) async {
     return await Future<Summary>.microtask(() {
       if (text.trim().isEmpty) {
         return Summary(coreConcepts: [], keyPoints: [], quickSummary: '');
@@ -67,8 +106,10 @@ class LocalSummarizerService {
       }
 
       final Map<String, int> freq = {};
-      final List<List<String>> sentenceTokens =
-          List.generate(sentences.length, (_) => []);
+      final List<List<String>> sentenceTokens = List.generate(
+        sentences.length,
+        (_) => [],
+      );
 
       for (var i = 0; i < sentences.length; i++) {
         final s = sentences[i].toLowerCase();

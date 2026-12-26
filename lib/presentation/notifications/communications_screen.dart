@@ -25,7 +25,9 @@ class CommunicationsScreen extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(isArabic ? 'الإشعارات والتعميمات' : 'Notifications & Announcements'),
+          title: Text(
+            isArabic ? 'الإشعارات والتعميمات' : 'Notifications & Announcements',
+          ),
           bottom: TabBar(
             tabs: [
               Tab(
@@ -46,10 +48,7 @@ class CommunicationsScreen extends StatelessWidget {
               courseUseCases: courseUseCases,
               embedded: true,
             ),
-            AnnouncementsScreen(
-              authUseCases: authUseCases,
-              embedded: true,
-            ),
+            AnnouncementsScreen(authUseCases: authUseCases, embedded: true),
           ],
         ),
       ),

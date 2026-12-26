@@ -27,7 +27,9 @@ class CourseModel extends CourseEntity {
     }
     if ((map['name'] as String).trim().isEmpty ||
         (map['code'] as String).trim().isEmpty) {
-      throw const FormatException('Invalid course data: name and code are required.');
+      throw const FormatException(
+        'Invalid course data: name and code are required.',
+      );
     }
 
     final idValue = map['id'];
@@ -36,7 +38,9 @@ class CourseModel extends CourseEntity {
         ? null
         : DateTime.tryParse(lectureDateValue.toString());
     if (lectureDateValue != null && lectureDate == null) {
-      throw const FormatException('Invalid course data: lecture_date is not a valid date.');
+      throw const FormatException(
+        'Invalid course data: lecture_date is not a valid date.',
+      );
     }
 
     return CourseModel(

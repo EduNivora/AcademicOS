@@ -15,34 +15,37 @@ bool _isGreenColor(Color color) {
 
 void main() {
   group('EduNivora Release 1 Hygiene & Agent Smoke Checks', () {
-    test('AppTheme lightTheme and darkTheme contain zero green scheme tokens', () {
-      for (final theme in [AppTheme.lightTheme(), AppTheme.darkTheme()]) {
-        final s = theme.colorScheme;
-        final schemeColors = <Color>[
-          s.primary,
-          s.onPrimary,
-          s.primaryContainer,
-          s.onPrimaryContainer,
-          s.secondary,
-          s.onSecondary,
-          s.secondaryContainer,
-          s.onSecondaryContainer,
-          s.tertiary,
-          s.onTertiary,
-          s.error,
-          s.onError,
-          s.surface,
-          s.onSurface,
-        ];
-        for (final c in schemeColors) {
-          expect(
-            _isGreenColor(c),
-            isFalse,
-            reason: 'Forbidden green token detected: $c',
-          );
+    test(
+      'AppTheme lightTheme and darkTheme contain zero green scheme tokens',
+      () {
+        for (final theme in [AppTheme.lightTheme(), AppTheme.darkTheme()]) {
+          final s = theme.colorScheme;
+          final schemeColors = <Color>[
+            s.primary,
+            s.onPrimary,
+            s.primaryContainer,
+            s.onPrimaryContainer,
+            s.secondary,
+            s.onSecondary,
+            s.secondaryContainer,
+            s.onSecondaryContainer,
+            s.tertiary,
+            s.onTertiary,
+            s.error,
+            s.onError,
+            s.surface,
+            s.onSurface,
+          ];
+          for (final c in schemeColors) {
+            expect(
+              _isGreenColor(c),
+              isFalse,
+              reason: 'Forbidden green token detected: $c',
+            );
+          }
         }
-      }
-    });
+      },
+    );
 
     test('Official EduNivora identity constants remain intact', () {
       expect(EdunivoraIdentity.appName, 'EduNivora');
@@ -52,22 +55,25 @@ void main() {
       );
     });
 
-    test('AcademicAssistantService responds deterministically offline with empty DB', () {
-      const service = AcademicAssistantService();
-      final r1 = service.buildResponse(
-        input: 'ما أهم مهمة يجب أن أبدأ بها اليوم؟',
-        courses: const [],
-        tasks: const [],
-        exams: const [],
-      );
-      final r2 = service.buildResponse(
-        input: 'ما أهم مهمة يجب أن أبدأ بها اليوم؟',
-        courses: const [],
-        tasks: const [],
-        exams: const [],
-      );
-      expect(r1.response, isNotEmpty);
-      expect(r1.response, equals(r2.response));
-    });
+    test(
+      'AcademicAssistantService responds deterministically offline with empty DB',
+      () {
+        const service = AcademicAssistantService();
+        final r1 = service.buildResponse(
+          input: 'ما أهم مهمة يجب أن أبدأ بها اليوم؟',
+          courses: const [],
+          tasks: const [],
+          exams: const [],
+        );
+        final r2 = service.buildResponse(
+          input: 'ما أهم مهمة يجب أن أبدأ بها اليوم؟',
+          courses: const [],
+          tasks: const [],
+          exams: const [],
+        );
+        expect(r1.response, isNotEmpty);
+        expect(r1.response, equals(r2.response));
+      },
+    );
   });
 }

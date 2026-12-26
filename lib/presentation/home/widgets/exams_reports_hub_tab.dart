@@ -75,7 +75,10 @@ class _ExamsReportsHubTabState extends State<ExamsReportsHubTab> {
 
   Widget _buildGpaView(BuildContext context) {
     final theme = Theme.of(context);
-    final gpa = GpaCalculator.calculateWeightedGpa(widget.courses, scale: _scale);
+    final gpa = GpaCalculator.calculateWeightedGpa(
+      widget.courses,
+      scale: _scale,
+    );
     final formatted = gpa == null
         ? '--'
         : _scale == GradingScale.percentage100
@@ -86,7 +89,9 @@ class _ExamsReportsHubTabState extends State<ExamsReportsHubTab> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         EduDraftBanner(
-          title: widget.isArabic ? 'تقديري / غير رسمي' : 'Estimated / Unofficial',
+          title: widget.isArabic
+              ? 'تقديري / غير رسمي'
+              : 'Estimated / Unofficial',
           message: widget.isArabic
               ? 'حسابات المعدل محلية وتقديرية فقط ولا تمثل كشف درجات رسمياً. عند غياب الدرجات يظهر (--) بدون أي أرقام مختلقة.'
               : 'GPA figures are local estimates only and not an official transcript. Ungraded courses display "--" with zero fabricated fallbacks.',

@@ -168,7 +168,9 @@ class _PlannerHubTabState extends State<PlannerHubTab> {
                                 onChanged: (_) async {
                                   await widget.onToggleTask(task);
                                   if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).clearSnackBars();
+                                  ScaffoldMessenger.of(
+                                    context,
+                                  ).clearSnackBars();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       duration: const Duration(seconds: 5),
@@ -178,7 +180,9 @@ class _PlannerHubTabState extends State<PlannerHubTab> {
                                             : 'Updated: ${task.title}',
                                       ),
                                       action: SnackBarAction(
-                                        label: widget.isArabic ? 'تراجع' : 'Undo',
+                                        label: widget.isArabic
+                                            ? 'تراجع'
+                                            : 'Undo',
                                         onPressed: () {
                                           widget.onToggleTask(
                                             task.copyWith(
@@ -218,8 +222,9 @@ class _PlannerHubTabState extends State<PlannerHubTab> {
                                           color: isHigh
                                               ? AppTheme.dangerBg
                                               : AppTheme.amberBadgeBg,
-                                          borderRadius:
-                                              BorderRadius.circular(999),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
                                         ),
                                         child: Text(
                                           task.priority.label,

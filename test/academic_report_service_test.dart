@@ -84,7 +84,7 @@ void main() {
           {
             'day_of_week': 'Monday',
             'start_time': '09:00',
-            'location': 'Room 1'
+            'location': 'Room 1',
           },
         ],
       );
@@ -136,88 +136,94 @@ void main() {
       expect(report, isNot(contains('GPA')));
     });
 
-    test('final report separates legacy completed tasks without timestamps', () {
-      final report = AcademicReportService().generatePeriodReport(
-        period: AcademicReportPeriod.finalReport,
-        generatedAt: DateTime(2026, 11, 20),
-        courses: const [],
-        tasks: const [
+    test(
+      'final report separates legacy completed tasks without timestamps',
+      () {
+        final report = AcademicReportService().generatePeriodReport(
+          period: AcademicReportPeriod.finalReport,
+          generatedAt: DateTime(2026, 11, 20),
+          courses: const [],
+          tasks: const [
+            TaskModel(
+              id: 1,
+              title: 'Legacy completed',
+              description: '',
+              isCompleted: true,
+            ),
+          ],
+          exams: const [],
+          schedule: const [],
+        );
+
+        expect(report, contains('دون تاريخ إنجاز محفوظ'));
+        expect(report, isNot(contains('Legacy completed — 2026')));
+      },
+    );
+
+    test(
+      'weekly and monthly reports respect their local period boundaries',
+      () {
+        final service = AcademicReportService();
+        final tasks = [
           TaskModel(
             id: 1,
-            title: 'Legacy completed',
+            title: 'Inside week',
             description: '',
             isCompleted: true,
+            completedAt: DateTime(2026, 11, 16, 9),
           ),
-        ],
-        exams: const [],
-        schedule: const [],
-      );
+          TaskModel(
+            id: 2,
+            title: 'Outside week',
+            description: '',
+            isCompleted: true,
+            completedAt: DateTime(2026, 11, 15, 9),
+          ),
+          TaskModel(
+            id: 3,
+            title: 'Inside month',
+            description: '',
+            isCompleted: true,
+            completedAt: DateTime(2026, 11, 1, 9),
+          ),
+          TaskModel(
+            id: 4,
+            title: 'Outside month',
+            description: '',
+            isCompleted: true,
+            completedAt: DateTime(2026, 10, 31, 9),
+          ),
+        ];
+        final common = {
+          'courses': const <CourseModel>[],
+          'tasks': tasks,
+          'exams': const <ExamModel>[],
+          'schedule': const <Map<String, dynamic>>[],
+          'generatedAt': DateTime(2026, 11, 20, 18),
+        };
 
-      expect(report, contains('دون تاريخ إنجاز محفوظ'));
-      expect(report, isNot(contains('Legacy completed — 2026')));
-    });
+        final weekly = service.generatePeriodReport(
+          period: AcademicReportPeriod.weekly,
+          courses: common['courses'] as List<CourseModel>,
+          tasks: common['tasks'] as List<TaskModel>,
+          exams: common['exams'] as List<ExamModel>,
+          schedule: common['schedule'] as List<Map<String, dynamic>>,
+          generatedAt: common['generatedAt'] as DateTime,
+        );
+        final monthly = service.generatePeriodReport(
+          period: AcademicReportPeriod.monthly,
+          courses: const [],
+          tasks: tasks,
+          exams: const [],
+          schedule: const [],
+          generatedAt: DateTime(2026, 11, 20, 18),
+        );
 
-    test('weekly and monthly reports respect their local period boundaries', () {
-      final service = AcademicReportService();
-      final tasks = [
-        TaskModel(
-          id: 1,
-          title: 'Inside week',
-          description: '',
-          isCompleted: true,
-          completedAt: DateTime(2026, 11, 16, 9),
-        ),
-        TaskModel(
-          id: 2,
-          title: 'Outside week',
-          description: '',
-          isCompleted: true,
-          completedAt: DateTime(2026, 11, 15, 9),
-        ),
-        TaskModel(
-          id: 3,
-          title: 'Inside month',
-          description: '',
-          isCompleted: true,
-          completedAt: DateTime(2026, 11, 1, 9),
-        ),
-        TaskModel(
-          id: 4,
-          title: 'Outside month',
-          description: '',
-          isCompleted: true,
-          completedAt: DateTime(2026, 10, 31, 9),
-        ),
-      ];
-      final common = {
-        'courses': const <CourseModel>[],
-        'tasks': tasks,
-        'exams': const <ExamModel>[],
-        'schedule': const <Map<String, dynamic>>[],
-        'generatedAt': DateTime(2026, 11, 20, 18),
-      };
-
-      final weekly = service.generatePeriodReport(
-        period: AcademicReportPeriod.weekly,
-        courses: common['courses'] as List<CourseModel>,
-        tasks: common['tasks'] as List<TaskModel>,
-        exams: common['exams'] as List<ExamModel>,
-        schedule: common['schedule'] as List<Map<String, dynamic>>,
-        generatedAt: common['generatedAt'] as DateTime,
-      );
-      final monthly = service.generatePeriodReport(
-        period: AcademicReportPeriod.monthly,
-        courses: const [],
-        tasks: tasks,
-        exams: const [],
-        schedule: const [],
-        generatedAt: DateTime(2026, 11, 20, 18),
-      );
-
-      expect(weekly, contains('Inside week'));
-      expect(weekly, isNot(contains('Outside week')));
-      expect(monthly, contains('Inside month'));
-      expect(monthly, isNot(contains('Outside month')));
-    });
+        expect(weekly, contains('Inside week'));
+        expect(weekly, isNot(contains('Outside week')));
+        expect(monthly, contains('Inside month'));
+        expect(monthly, isNot(contains('Outside month')));
+      },
+    );
   });
 }

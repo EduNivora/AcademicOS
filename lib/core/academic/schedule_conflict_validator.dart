@@ -7,10 +7,7 @@ enum ScheduleValidationIssue {
 }
 
 class ScheduleValidationResult {
-  const ScheduleValidationResult({
-    this.issue,
-    this.conflictingScheduleId,
-  });
+  const ScheduleValidationResult({this.issue, this.conflictingScheduleId});
 
   final ScheduleValidationIssue? issue;
   final int? conflictingScheduleId;

@@ -58,7 +58,6 @@ class StudentProfile {
     avatar: json['avatar']?.toString() ?? 'student',
   );
 
-
   StudentProfile copyWith({
     String? fullName,
     String? university,
@@ -68,17 +67,16 @@ class StudentProfile {
     String? academicLevel,
     String? targetGpa,
     String? avatar,
-  }) =>
-      StudentProfile(
-        fullName: fullName ?? this.fullName,
-        university: university ?? this.university,
-        major: major ?? this.major,
-        department: department ?? this.department,
-        semester: semester ?? this.semester,
-        academicLevel: academicLevel ?? this.academicLevel,
-        targetGpa: targetGpa ?? this.targetGpa,
-        avatar: avatar ?? this.avatar,
-      );
+  }) => StudentProfile(
+    fullName: fullName ?? this.fullName,
+    university: university ?? this.university,
+    major: major ?? this.major,
+    department: department ?? this.department,
+    semester: semester ?? this.semester,
+    academicLevel: academicLevel ?? this.academicLevel,
+    targetGpa: targetGpa ?? this.targetGpa,
+    avatar: avatar ?? this.avatar,
+  );
 
   static Future<StudentProfile> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -105,4 +103,3 @@ class StudentProfile {
     await prefs.remove(storageKey);
   }
 }
-

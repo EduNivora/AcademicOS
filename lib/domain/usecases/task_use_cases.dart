@@ -76,12 +76,14 @@ class TaskUseCases {
     final normalizedQuery = searchQuery.trim().toLowerCase();
 
     var filtered = tasks.where((task) {
-      final matchesQuery = normalizedQuery.isEmpty ||
+      final matchesQuery =
+          normalizedQuery.isEmpty ||
           task.title.toLowerCase().contains(normalizedQuery) ||
           task.description.toLowerCase().contains(normalizedQuery) ||
           (task.courseName?.toLowerCase().contains(normalizedQuery) ?? false);
 
-      final matchesCourse = courseFilter == null ||
+      final matchesCourse =
+          courseFilter == null ||
           (courseFilter == 'بدون كورس'
               ? (task.courseName == null || task.courseName!.trim().isEmpty)
               : task.courseName?.trim() == courseFilter);
@@ -89,9 +91,10 @@ class TaskUseCases {
       final matchesStatus = switch (statusFilter) {
         'completed' => task.isCompleted,
         'pending' => !task.isCompleted,
-        'overdue' => task.dueDate != null &&
-            task.dueDate!.isBefore(DateTime.now()) &&
-            !task.isCompleted,
+        'overdue' =>
+          task.dueDate != null &&
+              task.dueDate!.isBefore(DateTime.now()) &&
+              !task.isCompleted,
         _ => true,
       };
 

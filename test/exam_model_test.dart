@@ -15,15 +15,22 @@ void main() {
       expect(parsed.examDate, DateTime(2026, 12, 20, 9));
     });
 
-    test('rejects missing titles and invalid dates instead of inventing a date', () {
-      expect(
-        () => ExamModel.fromMap({'id': 1, 'exam_date': '2026-12-20'}),
-        throwsFormatException,
-      );
-      expect(
-        () => ExamModel.fromMap({'id': 1, 'title': 'Final', 'exam_date': 'bad'}),
-        throwsFormatException,
-      );
-    });
+    test(
+      'rejects missing titles and invalid dates instead of inventing a date',
+      () {
+        expect(
+          () => ExamModel.fromMap({'id': 1, 'exam_date': '2026-12-20'}),
+          throwsFormatException,
+        );
+        expect(
+          () => ExamModel.fromMap({
+            'id': 1,
+            'title': 'Final',
+            'exam_date': 'bad',
+          }),
+          throwsFormatException,
+        );
+      },
+    );
   });
 }

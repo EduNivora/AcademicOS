@@ -263,10 +263,14 @@ class _AcademicAiScreenState extends State<AcademicAiScreen> {
           _isGeminiReady = false;
         });
       }
-      if (mounted && (error.code == 'ai_not_configured' || error.statusCode == null || error.statusCode! >= 500)) {
+      if (mounted &&
+          (error.code == 'ai_not_configured' ||
+              error.statusCode == null ||
+              error.statusCode! >= 500)) {
         setState(() => _isGeminiReady = false);
       }
-      reply = await _runLocalCommand(trimmed) ??
+      reply =
+          await _runLocalCommand(trimmed) ??
           'تعذر الاتصال بالخدمة السحابية؛ تم التحول للمحرك المحلي:\n\n${_buildLocalAssistantReply(trimmed)}';
     } catch (error) {
       debugPrint('Academic assistant request failed: ${error.runtimeType}');
@@ -439,18 +443,22 @@ $userMessage''';
     List<AcademicAssistantToolCall> calls,
   ) {
     if (!mounted) return Future.value(null);
-    final summaryLines = calls.asMap().entries.map((entry) {
-      final i = entry.key + 1;
-      final c = entry.value;
-      final label = _actionLabel(c.name);
-      final target =
-          c.arguments['name'] ??
-          c.arguments['title'] ??
-          c.arguments['course_name'] ??
-          '';
-      final suffix = target.toString().trim().isEmpty ? '' : ': $target';
-      return '$i. $label$suffix';
-    }).join('\n');
+    final summaryLines = calls
+        .asMap()
+        .entries
+        .map((entry) {
+          final i = entry.key + 1;
+          final c = entry.value;
+          final label = _actionLabel(c.name);
+          final target =
+              c.arguments['name'] ??
+              c.arguments['title'] ??
+              c.arguments['course_name'] ??
+              '';
+          final suffix = target.toString().trim().isEmpty ? '' : ': $target';
+          return '$i. $label$suffix';
+        })
+        .join('\n');
 
     return showDialog<bool>(
       context: context,
@@ -565,7 +573,8 @@ $userMessage''';
         status: 'awaiting_confirmation',
       );
       final hasNonDestructiveWrites = calls.any(
-        (c) => c.name != 'generate_report' && !destructiveActions.contains(c.name),
+        (c) =>
+            c.name != 'generate_report' && !destructiveActions.contains(c.name),
       );
       if (hasNonDestructiveWrites) {
         final planApproved = await _showPlanPreviewConfirmation(calls);
@@ -581,7 +590,8 @@ $userMessage''';
             failureCode: 'user_cancelled',
           );
           return const _AssistantTrackedRunResult(
-            message: 'تم إلغاء العملية — لم يتم إجراء أي تعديل على قاعدة البيانات المحلية.',
+            message:
+                'تم إلغاء العملية — لم يتم إجراء أي تعديل على قاعدة البيانات المحلية.',
             succeeded: false,
           );
         }
@@ -1072,252 +1082,251 @@ $userMessage''';
         : _suggestedPrompts.take(4).toList();
 
     final bodyContent = Column(
-        children: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: statusColor.withValues(alpha: 0.35)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
+      children: [
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: statusColor.withValues(alpha: 0.09),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: statusColor.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: statusColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '$statusText • معاينة وتأكيد قبل الحفظ',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
                     color: statusColor,
-                    shape: BoxShape.circle,
+                    fontSize: 12.5,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '$statusText • معاينة وتأكيد قبل الحفظ',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: statusColor,
-                      fontSize: 12.5,
-                    ),
-                  ),
+              ),
+              if (widget.embedded) ...[
+                IconButton(
+                  tooltip: 'سجل التنفيذ',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _isSending ? null : _showExecutionHistory,
+                  icon: const Icon(Icons.history_rounded, size: 20),
                 ),
-                if (widget.embedded) ...[
-                  IconButton(
-                    tooltip: 'سجل التنفيذ',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _isSending ? null : _showExecutionHistory,
-                    icon: const Icon(Icons.history_rounded, size: 20),
-                  ),
-                  IconButton(
-                    tooltip: 'إعادة المحادثة',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _isSending
-                        ? null
-                        : () => setState(() => _messages.clear()),
-                    icon: const Icon(Icons.refresh_rounded, size: 20),
-                  ),
-                ],
+                IconButton(
+                  tooltip: 'إعادة المحادثة',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _isSending
+                      ? null
+                      : () => setState(() => _messages.clear()),
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (_isGeminiReady)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 7, 18, 0),
+            child: Text(
+              'عند إرسال السؤال، يُرسل ملخصك الأكاديمي إلى خدمة Gemini لتوليد الإجابة.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        if (_interruptedRunsDetected > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: MaterialBanner(
+              leading: const Icon(Icons.warning_amber_rounded),
+              content: Text(
+                'تم رصد $_interruptedRunsDetected عملية توقفت بعد إعادة تشغيل التطبيق. '
+                'لم تُعد أي خطوة تلقائياً؛ راجع السجل قبل تكرار الطلب.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: _showExecutionHistory,
+                  child: const Text('عرض السجل'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _interruptedRunsDetected = 0),
+                  child: const Text('إخفاء'),
+                ),
               ],
             ),
           ),
-          if (_isGeminiReady)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 7, 18, 0),
-              child: Text(
-                'عند إرسال السؤال، يُرسل ملخصك الأكاديمي إلى خدمة Gemini لتوليد الإجابة.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          if (_interruptedRunsDetected > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: MaterialBanner(
-                leading: const Icon(Icons.warning_amber_rounded),
-                content: Text(
-                  'تم رصد $_interruptedRunsDetected عملية توقفت بعد إعادة تشغيل التطبيق. '
-                  'لم تُعد أي خطوة تلقائياً؛ راجع السجل قبل تكرار الطلب.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: _showExecutionHistory,
-                    child: const Text('عرض السجل'),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        setState(() => _interruptedRunsDetected = 0),
-                    child: const Text('إخفاء'),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 50,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
-              itemCount: visiblePrompts.length + 1,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                if (index == visiblePrompts.length) {
-                  return ActionChip(
-                    label: Text(
-                      _showAllPrompts ? 'أقل' : 'المزيد (+4)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
-                    backgroundColor: scheme.primaryContainer,
-                    onPressed: () =>
-                        setState(() => _showAllPrompts = !_showAllPrompts),
-                  );
-                }
-                final prompt = visiblePrompts[index];
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 50,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            itemCount: visiblePrompts.length + 1,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              if (index == visiblePrompts.length) {
                 return ActionChip(
                   label: Text(
-                    prompt,
-                    style: TextStyle(fontSize: 12, color: scheme.onSurface),
-                  ),
-                  onPressed: _isSending ? null : () => _sendPrompt(prompt),
-                  backgroundColor: scheme.surfaceContainerLow,
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _messages.length,
-              itemBuilder: (context, index) {
-                final message = _messages[index];
-                return Align(
-                  alignment: message.isUser
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width * 0.82,
+                    _showAllPrompts ? 'أقل' : 'المزيد (+4)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onPrimaryContainer,
                     ),
-                    decoration: BoxDecoration(
+                  ),
+                  backgroundColor: scheme.primaryContainer,
+                  onPressed: () =>
+                      setState(() => _showAllPrompts = !_showAllPrompts),
+                );
+              }
+              final prompt = visiblePrompts[index];
+              return ActionChip(
+                label: Text(
+                  prompt,
+                  style: TextStyle(fontSize: 12, color: scheme.onSurface),
+                ),
+                onPressed: _isSending ? null : () => _sendPrompt(prompt),
+                backgroundColor: scheme.surfaceContainerLow,
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: _messages.length,
+            itemBuilder: (context, index) {
+              final message = _messages[index];
+              return Align(
+                alignment: message.isUser
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.of(context).size.width * 0.82,
+                  ),
+                  decoration: BoxDecoration(
+                    color: message.isUser
+                        ? Colors.blue.shade600
+                        : (isDark
+                              ? Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest
+                              : Colors.white),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
                       color: message.isUser
-                          ? Colors.blue.shade600
-                          : (isDark
-                                ? Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerHighest
-                                : Colors.white),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: message.isUser
-                            ? Colors.blue.shade500
-                            : Colors.grey.shade300,
-                      ),
-                    ),
-                    child: Text(
-                      message.text,
-                      style: TextStyle(
-                        color: message.isUser
-                            ? Colors.white
-                            : Theme.of(context).colorScheme.onSurface,
-                        height: 1.5,
-                      ),
+                          ? Colors.blue.shade500
+                          : Colors.grey.shade300,
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-          if (_isSending)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: LinearProgressIndicator(minHeight: 2),
-            ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  offset: const Offset(0, -3),
-                  blurRadius: 8,
+                  child: Text(
+                    message.text,
+                    style: TextStyle(
+                      color: message.isUser
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.onSurface,
+                      height: 1.5,
+                    ),
+                  ),
                 ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_pendingAttachment != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: InputChip(
-                        avatar: const Icon(Icons.attach_file_rounded, size: 18),
-                        label: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 220),
-                          child: Text(
-                            _pendingAttachment!.name,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+              );
+            },
+          ),
+        ),
+        if (_isSending)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: LinearProgressIndicator(minHeight: 2),
+          ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                offset: const Offset(0, -3),
+                blurRadius: 8,
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_pendingAttachment != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InputChip(
+                      avatar: const Icon(Icons.attach_file_rounded, size: 18),
+                      label: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 220),
+                        child: Text(
+                          _pendingAttachment!.name,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        onDeleted: _isSending
-                            ? null
-                            : () => setState(() => _pendingAttachment = null),
                       ),
-                    ),
-                  ),
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'إرفاق ملف بالمادة',
-                      onPressed: _isSending ? null : _pickAttachment,
-                      icon: const Icon(Icons.attach_file_rounded),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        controller: _messageController,
-                        readOnly: _isSending,
-                        decoration: InputDecoration(
-                          hintText: 'اكتب طلبك أو سؤالك...',
-                          filled: true,
-                          fillColor: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                        onSubmitted: _sendPrompt,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FloatingActionButton.small(
-                      onPressed: _isSending
+                      onDeleted: _isSending
                           ? null
-                          : () => _sendPrompt(_messageController.text),
-                      child: const Icon(Icons.send_rounded),
+                          : () => setState(() => _pendingAttachment = null),
                     ),
-                  ],
+                  ),
                 ),
-              ],
-            ),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'إرفاق ملف بالمادة',
+                    onPressed: _isSending ? null : _pickAttachment,
+                    icon: const Icon(Icons.attach_file_rounded),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _messageController,
+                      readOnly: _isSending,
+                      decoration: InputDecoration(
+                        hintText: 'اكتب طلبك أو سؤالك...',
+                        filled: true,
+                        fillColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                      ),
+                      onSubmitted: _sendPrompt,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FloatingActionButton.small(
+                    onPressed: _isSending
+                        ? null
+                        : () => _sendPrompt(_messageController.text),
+                    child: const Icon(Icons.send_rounded),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      );
+        ),
+      ],
+    );
 
     if (widget.embedded) {
       return bodyContent;

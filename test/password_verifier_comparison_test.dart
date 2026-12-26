@@ -27,10 +27,7 @@ void main() {
 
     test('rejects a mismatch at the last character', () {
       final prefix = List<String>.filled(63, 'a').join();
-      expect(
-        service.constantTimeEquals('${prefix}b', '${prefix}c'),
-        isFalse,
-      );
+      expect(service.constantTimeEquals('${prefix}b', '${prefix}c'), isFalse);
     });
 
     test('rejects values with different lengths', () {

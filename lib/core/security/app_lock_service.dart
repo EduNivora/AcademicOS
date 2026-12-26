@@ -38,15 +38,15 @@ class AppLockService {
     } else {
       final legacySalt = await _secureStorageService.getAppLockPinSalt();
       if (legacySalt != null) {
-        final legacyHash =
-            _secureStorageService.hashPassword(pin, legacySalt);
+        final legacyHash = _secureStorageService.hashPassword(pin, legacySalt);
         verified = _secureStorageService.constantTimeEquals(
           legacyHash,
           storedHash,
         );
         if (verified) {
-          final upgraded =
-              await _secureStorageService.createPasswordVerifier(pin);
+          final upgraded = await _secureStorageService.createPasswordVerifier(
+            pin,
+          );
           await _secureStorageService.saveAppLockPinHash(upgraded);
         }
       }

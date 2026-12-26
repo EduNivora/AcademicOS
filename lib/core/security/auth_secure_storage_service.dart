@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:math';
 
@@ -12,7 +11,8 @@ class AuthSecureStorageService {
   static const String _authPasswordHashKey = 'academic_os_auth_password_hash';
   static const String _authPasswordSaltKey = 'academic_os_auth_password_salt';
   static const String _googleAccountIdKey = 'academic_os_google_account_id';
-  static const String _googleAccountEmailKey = 'academic_os_google_account_email';
+  static const String _googleAccountEmailKey =
+      'academic_os_google_account_email';
   static const String _googleAccountNameKey = 'academic_os_google_account_name';
   static const String _authSessionActiveKey = 'academic_os_auth_session_active';
   static const String _authLogoutRequiredKey =
@@ -21,9 +21,11 @@ class AuthSecureStorageService {
   static const String _appLockPinSaltKey = 'academic_os_app_lock_pin_salt';
   static const String _appLockPinAttemptStateKey =
       'academic_os_app_lock_pin_attempt_state';
-  static const String _appLockBiometricEnabledKey = 'academic_os_app_lock_biometric_enabled';
+  static const String _appLockBiometricEnabledKey =
+      'academic_os_app_lock_biometric_enabled';
   static const String _appLockTimeoutKey = 'academic_os_app_lock_timeout';
-  static const String _appLockLastActiveAtKey = 'academic_os_app_lock_last_active_at';
+  static const String _appLockLastActiveAtKey =
+      'academic_os_app_lock_last_active_at';
 
   static const int _argonMemoryKiB = 19456;
   static const int _argonIterations = 2;
@@ -194,14 +196,11 @@ class AuthSecureStorageService {
     final blockedUntil = delaySeconds == 0
         ? 0
         : DateTime.now()
-            .add(Duration(seconds: delaySeconds))
-            .millisecondsSinceEpoch;
+              .add(Duration(seconds: delaySeconds))
+              .millisecondsSinceEpoch;
     await _secureStorage.write(
       key: _appLockPinAttemptStateKey,
-      value: jsonEncode({
-        'attempts': attempts,
-        'blockedUntil': blockedUntil,
-      }),
+      value: jsonEncode({'attempts': attempts, 'blockedUntil': blockedUntil}),
     );
   }
 
@@ -294,10 +293,7 @@ class AuthSecureStorageService {
     ].join(r'$');
   }
 
-  Future<bool> verifyPasswordVerifier(
-    String password,
-    String verifier,
-  ) async {
+  Future<bool> verifyPasswordVerifier(String password, String verifier) async {
     try {
       final parts = verifier.split(r'$');
       if (parts.length != 5 ||

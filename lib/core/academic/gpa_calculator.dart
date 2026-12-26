@@ -30,7 +30,9 @@ class GpaCalculator {
     }
 
     final double total =
-        ((mid ?? 0) * 0.30) + ((practical ?? 0) * 0.30) + ((finalGrade ?? 0) * 0.40);
+        ((mid ?? 0) * 0.30) +
+        ((practical ?? 0) * 0.30) +
+        ((finalGrade ?? 0) * 0.40);
     return total.clamp(0.0, 100.0).toDouble();
   }
 
@@ -99,6 +101,8 @@ class GpaCalculator {
     }
 
     if (totalCredits <= 0) return null;
-    return (totalWeighted / totalCredits).clamp(0.0, maxPoints(scale)).toDouble();
+    return (totalWeighted / totalCredits)
+        .clamp(0.0, maxPoints(scale))
+        .toDouble();
   }
 }

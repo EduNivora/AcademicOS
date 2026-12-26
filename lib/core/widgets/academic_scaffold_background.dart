@@ -20,16 +20,8 @@ class AcademicScaffoldBackground extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [
-                  Color(0xFF020817),
-                  Color(0xFF0F172A),
-                  Color(0xFF111827),
-                ]
-              : const [
-                  Color(0xFFF8FAFD),
-                  Color(0xFFF1F5F9),
-                  Color(0xFFEEF2F6),
-                ],
+              ? const [Color(0xFF020817), Color(0xFF0F172A), Color(0xFF111827)]
+              : const [Color(0xFFF8FAFD), Color(0xFFF1F5F9), Color(0xFFEEF2F6)],
           stops: const [0.0, 0.55, 1.0],
         ),
       ),
@@ -83,15 +75,10 @@ class AcademicScaffoldBackground extends StatelessWidget {
           ),
           Positioned.fill(
             child: IgnorePointer(
-              child: CustomPaint(
-                painter: _AmbientGridPainter(isDark: isDark),
-              ),
+              child: CustomPaint(painter: _AmbientGridPainter(isDark: isDark)),
             ),
           ),
-          Padding(
-            padding: padding ?? EdgeInsets.zero,
-            child: child,
-          ),
+          Padding(padding: padding ?? EdgeInsets.zero, child: child),
         ],
       ),
     );

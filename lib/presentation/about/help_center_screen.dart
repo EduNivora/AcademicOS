@@ -571,8 +571,10 @@ class _HelpCategoryCard extends StatelessWidget {
               '${category.id}_${initiallyExpanded ? 'open' : 'closed'}',
             ),
             initiallyExpanded: initiallyExpanded,
-            tilePadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 6,
+            ),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             leading: Container(
               width: 42,

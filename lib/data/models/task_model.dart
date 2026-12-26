@@ -26,7 +26,9 @@ class TaskModel extends TaskEntity {
       throw const FormatException('Invalid task data: title is required.');
     }
     if (map['description'] is! String) {
-      throw const FormatException('Invalid task data: description must be a string.');
+      throw const FormatException(
+        'Invalid task data: description must be a string.',
+      );
     }
 
     DateTime? parseOptionalDate(String key) {
@@ -44,7 +46,9 @@ class TaskModel extends TaskEntity {
     if (startDateTime != null &&
         endDateTime != null &&
         endDateTime.isBefore(startDateTime)) {
-      throw const FormatException('Invalid task data: end_date_time precedes start_date_time.');
+      throw const FormatException(
+        'Invalid task data: end_date_time precedes start_date_time.',
+      );
     }
 
     final idValue = map['id'];

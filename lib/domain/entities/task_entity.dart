@@ -160,7 +160,9 @@ class TaskEntity {
       courseName: courseName ?? this.courseName,
       notes: notes ?? this.notes,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
-      reminderDate: clearReminderDate ? null : reminderDate ?? this.reminderDate,
+      reminderDate: clearReminderDate
+          ? null
+          : reminderDate ?? this.reminderDate,
       reminderOffsetMinutes:
           reminderOffsetMinutes ?? this.reminderOffsetMinutes,
     );

@@ -6,8 +6,9 @@ import '../../../../data/repositories/exam_repository_impl.dart';
 import '../../../../domain/entities/exam_entity.dart';
 import '../../../../domain/usecases/exam_use_cases.dart';
 
-final examDatabaseHelperProvider =
-    Provider<DatabaseHelper>((ref) => DatabaseHelper.instance);
+final examDatabaseHelperProvider = Provider<DatabaseHelper>(
+  (ref) => DatabaseHelper.instance,
+);
 
 final examRepositoryProvider = Provider<ExamRepositoryImpl>((ref) {
   final db = ref.watch(examDatabaseHelperProvider);

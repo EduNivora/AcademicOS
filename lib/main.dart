@@ -199,8 +199,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   static const String _languagePreferenceKey =
       'edunivora_language_is_arabic_v1';
-  static const String _darkModePreferenceKey =
-      'edunivora_dark_mode_v1';
+  static const String _darkModePreferenceKey = 'edunivora_dark_mode_v1';
 
   bool _isDarkMode = false;
   bool _isArabic = true;

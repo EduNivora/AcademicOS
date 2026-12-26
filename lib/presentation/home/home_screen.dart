@@ -193,9 +193,10 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
   }
 
   void _openFocusMode() {
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => const FocusTimerScreen()),
-    );
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute(builder: (_) => const FocusTimerScreen()));
   }
 
   void _openAdminAnnouncements() {
@@ -209,7 +210,10 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
 
   void _openProfileSummary() {
     final ar = widget.isArabic;
-    final name = _currentUser?.displayName ?? _currentUser?.username ?? (ar ? 'طالب EduNivora' : 'EduNivora Student');
+    final name =
+        _currentUser?.displayName ??
+        _currentUser?.username ??
+        (ar ? 'طالب EduNivora' : 'EduNivora Student');
     final email = _currentUser?.email ?? EdunivoraIdentity.officialTagline;
     showModalBottomSheet<void>(
       context: context,
@@ -228,8 +232,13 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
                     backgroundColor: const Color(0xFFE5850A),
                     foregroundColor: const Color(0xFF0F2958),
                     child: Text(
-                      name.isNotEmpty ? name.characters.first.toUpperCase() : 'E',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                      name.isNotEmpty
+                          ? name.characters.first.toUpperCase()
+                          : 'E',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -241,7 +250,8 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          style: Theme.of(sheetContext).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         Text(
                           email,
@@ -261,7 +271,9 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
                   _openSettings();
                 },
                 icon: const Icon(Icons.settings_outlined),
-                label: Text(ar ? 'فتح الإعدادات والأمان' : 'Open Settings & Security'),
+                label: Text(
+                  ar ? 'فتح الإعدادات والأمان' : 'Open Settings & Security',
+                ),
               ),
             ],
           ),
@@ -341,7 +353,9 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
     final displayName = _currentUser?.displayName ?? _currentUser?.username;
 
     return PopScope(
-      canPop: _selectedTab == 0 && !(_scaffoldKey.currentState?.isDrawerOpen ?? false),
+      canPop:
+          _selectedTab == 0 &&
+          !(_scaffoldKey.currentState?.isDrawerOpen ?? false),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
@@ -393,7 +407,8 @@ class _AcademicShellFinalState extends State<_AcademicShellFinal> {
             _CurvedGlassHeader(
               title: _tabTitle(_selectedTab),
               subtitle: EdunivoraIdentity.officialTagline,
-              displayName: displayName ?? (ar ? 'طالب EduNivora' : 'EduNivora Student'),
+              displayName:
+                  displayName ?? (ar ? 'طالب EduNivora' : 'EduNivora Student'),
               compact: keyboardOpen && _selectedTab == 4,
               isArabic: ar,
               onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
@@ -609,7 +624,9 @@ class _CurvedGlassHeader extends StatelessWidget {
                   const SizedBox(width: 6),
                   _GlassIconButton(
                     icon: Icons.notifications_none_rounded,
-                    tooltip: isArabic ? 'التعميمات والإشعارات' : 'Announcements',
+                    tooltip: isArabic
+                        ? 'التعميمات والإشعارات'
+                        : 'Announcements',
                     onTap: onBellTap,
                   ),
                   const SizedBox(width: 8),
@@ -629,7 +646,10 @@ class _CurvedGlassHeader extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 46),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(14),
@@ -714,9 +734,7 @@ class _GlassIconButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(13),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.24),
-                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
               ),
               child: Icon(icon, color: Colors.white, size: 22),
             ),
@@ -854,10 +872,14 @@ class _EduSideDrawer extends StatelessWidget {
                     onTap: onOpenFocus,
                   ),
                   const SizedBox(height: 6),
-                  _DrawerSectionLabel(ar ? 'الإنتاجية والأدوات الذكية' : 'Productivity & AI'),
+                  _DrawerSectionLabel(
+                    ar ? 'الإنتاجية والأدوات الذكية' : 'Productivity & AI',
+                  ),
                   _DrawerItem(
                     icon: Icons.auto_awesome_outlined,
-                    label: ar ? 'المساعد الأكاديمي الذكي' : 'Personal Academic Agent',
+                    label: ar
+                        ? 'المساعد الأكاديمي الذكي'
+                        : 'Personal Academic Agent',
                     selected: selectedTab == 4,
                     onTap: () => onSelectTab(4),
                   ),
@@ -874,7 +896,9 @@ class _EduSideDrawer extends StatelessWidget {
                     onTap: onOpenProfile,
                   ),
                   const SizedBox(height: 6),
-                  _DrawerSectionLabel(ar ? 'النظام والدعم' : 'System & Support'),
+                  _DrawerSectionLabel(
+                    ar ? 'النظام والدعم' : 'System & Support',
+                  ),
                   _DrawerItem(
                     icon: Icons.settings_outlined,
                     label: ar ? 'الإعدادات' : 'Settings',
@@ -883,7 +907,9 @@ class _EduSideDrawer extends StatelessWidget {
                   if (isAdmin)
                     _DrawerItem(
                       icon: Icons.admin_panel_settings_outlined,
-                      label: ar ? 'إدارة التعميمات (للمشرف)' : 'Admin Announcements',
+                      label: ar
+                          ? 'إدارة التعميمات (للمشرف)'
+                          : 'Admin Announcements',
                       onTap: onOpenAdmin,
                     ),
                 ],
@@ -892,7 +918,10 @@ class _EduSideDrawer extends StatelessWidget {
             Divider(height: 1, color: theme.colorScheme.outlineVariant),
             ListTile(
               minTileHeight: 52,
-              leading: const Icon(Icons.logout_rounded, color: Color(0xFFDC2626)),
+              leading: const Icon(
+                Icons.logout_rounded,
+                color: Color(0xFFDC2626),
+              ),
               title: Text(
                 ar ? 'تسجيل الخروج' : 'Sign Out',
                 style: const TextStyle(
@@ -920,9 +949,9 @@ class _DrawerSectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          fontWeight: FontWeight.w800,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

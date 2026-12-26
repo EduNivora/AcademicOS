@@ -19,7 +19,9 @@ class ExamModel extends ExamEntity {
     final rawDate = map['exam_date'];
     final examDate = rawDate is String ? DateTime.tryParse(rawDate) : null;
     if (examDate == null) {
-      throw const FormatException('Invalid exam data: exam_date is missing or invalid.');
+      throw const FormatException(
+        'Invalid exam data: exam_date is missing or invalid.',
+      );
     }
 
     final idValue = map['id'];

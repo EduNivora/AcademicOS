@@ -52,9 +52,8 @@ class DashboardHomeTab extends StatelessWidget {
       });
 
     final now = DateTime.now();
-    final upcomingExams =
-        exams.where((e) => e.examDate.isAfter(now)).toList()
-          ..sort((a, b) => a.examDate.compareTo(b.examDate));
+    final upcomingExams = exams.where((e) => e.examDate.isAfter(now)).toList()
+      ..sort((a, b) => a.examDate.compareTo(b.examDate));
     final nearestExam = upcomingExams.isNotEmpty ? upcomingExams.first : null;
     final estimatedGpa = GpaCalculator.calculateWeightedGpa(
       courses,
@@ -143,7 +142,9 @@ class DashboardHomeTab extends StatelessWidget {
           if (top3Tasks.isEmpty)
             EduEmptyState(
               icon: Icons.verified_rounded,
-              title: isArabic ? 'لا توجد مهام عاجلة حالياً' : 'No pending tasks',
+              title: isArabic
+                  ? 'لا توجد مهام عاجلة حالياً'
+                  : 'No pending tasks',
               description: isArabic
                   ? 'أضف مهمتك القادمة ليتم تتبعها محلياً وتذكيرك في الوقت المناسب.'
                   : 'Add your next assignment to track deadlines offline.',
@@ -185,62 +186,64 @@ class DashboardHomeTab extends StatelessWidget {
               onAction: onOpenCourses,
             )
           else
-            ...courses.take(3).map(
-              (course) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: EduSurfaceCard(
-                  onTap: () => onOpenCourseDetail(course),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryTint,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.book_rounded,
-                          color: AppTheme.primaryStrong,
-                          size: 20,
-                        ),
+            ...courses
+                .take(3)
+                .map(
+                  (course) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: EduSurfaceCard(
+                      onTap: () => onOpenCourseDetail(course),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              course.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryTint,
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${course.code.isEmpty ? 'COURSE' : course.code} • ${course.instructor.isEmpty ? (isArabic ? 'محلي' : 'Local') : course.instructor}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall,
+                            child: const Icon(
+                              Icons.book_rounded,
+                              color: AppTheme.primaryStrong,
+                              size: 20,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  course.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${course.code.isEmpty ? 'COURSE' : course.code} • ${course.instructor.isEmpty ? (isArabic ? 'محلي' : 'Local') : course.instructor}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppTheme.textMutedLight,
+                          ),
+                        ],
                       ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppTheme.textMutedLight,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
           const SizedBox(height: 16),
           const EduBrandFooter(),
         ],
@@ -274,7 +277,10 @@ class DashboardHomeTab extends StatelessWidget {
               ? 'الموعد: ${nearestExam.examDate.year}-${nearestExam.examDate.month.toString().padLeft(2, '0')}-${nearestExam.examDate.day.toString().padLeft(2, '0')}'
               : 'Date: ${nearestExam.examDate.year}-${nearestExam.examDate.month.toString().padLeft(2, '0')}-${nearestExam.examDate.day.toString().padLeft(2, '0')}')
         : topTask != null
-        ? (topTask.courseName ?? (isArabic ? 'مهمة أكاديمية محفوظة محلياً' : 'Local academic task'))
+        ? (topTask.courseName ??
+              (isArabic
+                  ? 'مهمة أكاديمية محفوظة محلياً'
+                  : 'Local academic task'))
         : (isArabic
               ? 'جميع أدواتك الدراسية مترابطة وتعمل دون اتصال عبر SQLite الدائم.'
               : 'All your academic tools unified offline on permanent SQLite.');
@@ -540,10 +546,7 @@ class _TaskQuickCard extends StatelessWidget {
                     ),
                     if (task.courseName != null &&
                         task.courseName!.trim().isNotEmpty)
-                      Text(
-                        task.courseName!,
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      Text(task.courseName!, style: theme.textTheme.bodySmall),
                   ],
                 ),
               ],

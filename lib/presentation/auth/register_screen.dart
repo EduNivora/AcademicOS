@@ -102,9 +102,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Text(
                       'أنشئ حسابك',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -122,8 +121,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       validator: (value) =>
                           value == null || value.trim().length < 2
-                              ? 'أدخل اسماً صحيحاً'
-                              : null,
+                          ? 'أدخل اسماً صحيحاً'
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -138,8 +137,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       validator: (value) {
                         final email = value?.trim() ?? '';
-                        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                            .hasMatch(email)) {
+                        if (!RegExp(
+                          r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                        ).hasMatch(email)) {
                           return 'أدخل بريداً إلكترونياً صحيحاً';
                         }
                         return null;
@@ -165,10 +165,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                       ),
-                      validator: (value) =>
-                          value == null || value.length < 8
-                              ? 'يجب أن تكون كلمة المرور 8 أحرف على الأقل'
-                              : null,
+                      validator: (value) => value == null || value.length < 8
+                          ? 'يجب أن تكون كلمة المرور 8 أحرف على الأقل'
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -181,10 +180,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         labelText: 'تأكيد كلمة المرور',
                         prefixIcon: Icon(Icons.lock_reset_outlined),
                       ),
-                      validator: (value) =>
-                          value != _passwordController.text
-                              ? 'كلمتا المرور غير متطابقتين'
-                              : null,
+                      validator: (value) => value != _passwordController.text
+                          ? 'كلمتا المرور غير متطابقتين'
+                          : null,
                     ),
                     if (_errorMessage != null) ...[
                       const SizedBox(height: 16),

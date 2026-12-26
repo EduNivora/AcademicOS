@@ -3,18 +3,21 @@ import 'package:academic_os/core/initializer/app_initializer.dart';
 
 void main() {
   group('AppInitializer', () {
-    test('initializes the persistent database before completing startup', () async {
-      var databaseInitialized = false;
-      final initializer = AppInitializer(
-        initializeDatabase: () async {
-          databaseInitialized = true;
-        },
-      );
+    test(
+      'initializes the persistent database before completing startup',
+      () async {
+        var databaseInitialized = false;
+        final initializer = AppInitializer(
+          initializeDatabase: () async {
+            databaseInitialized = true;
+          },
+        );
 
-      await initializer.initialize();
+        await initializer.initialize();
 
-      expect(databaseInitialized, isTrue);
-    });
+        expect(databaseInitialized, isTrue);
+      },
+    );
 
     test('propagates persistent database initialization failures', () async {
       final initializer = AppInitializer(

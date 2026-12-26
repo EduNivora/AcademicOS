@@ -10,7 +10,11 @@ class AnnouncementsScreen extends StatefulWidget {
   final AuthUseCases authUseCases;
   final bool embedded;
 
-  const AnnouncementsScreen({super.key, required this.authUseCases, this.embedded = false});
+  const AnnouncementsScreen({
+    super.key,
+    required this.authUseCases,
+    this.embedded = false,
+  });
 
   @override
   State<AnnouncementsScreen> createState() => _AnnouncementsScreenState();
@@ -43,9 +47,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   }
 
   void _openAnnouncement(Announcement announcement) {
-    unawaited(
-      _repository.recordOpened(announcement.id).catchError((_) {}),
-    );
+    unawaited(_repository.recordOpened(announcement.id).catchError((_) {}));
 
     showDialog<void>(
       context: context,
@@ -115,7 +117,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                   const SizedBox(height: 16),
                   Center(
                     child: Text(
-                      isArabic ? 'لا توجد تعميمات حالياً' : 'No announcements yet',
+                      isArabic
+                          ? 'لا توجد تعميمات حالياً'
+                          : 'No announcements yet',
                     ),
                   ),
                 ],
@@ -140,8 +144,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       vertical: 10,
                     ),
                     leading: CircleAvatar(
-                      backgroundColor:
-                          Theme.of(context).colorScheme.primaryContainer,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.primaryContainer,
                       child: Icon(
                         Icons.campaign_rounded,
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -165,8 +170,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            MaterialLocalizations.of(context)
-                                .formatMediumDate(item.publishedAt),
+                            MaterialLocalizations.of(
+                              context,
+                            ).formatMediumDate(item.publishedAt),
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ],
