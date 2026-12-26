@@ -219,6 +219,15 @@ jobs:
           script: >-
             for attempt in 1 2; do boot_ready=0; package_ready=0; if timeout 120 adb wait-for-device; then for probe in $(seq 1 30); do boot_state="$(timeout 2 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"; if [ "$boot_state" = "1" ]; then boot_ready=1; break; fi; sleep 2; done; if [ "$boot_ready" -eq 1 ]; then for package_probe in $(seq 1 60); do if timeout 5 adb shell cmd package list packages >/dev/null 2>&1; then package_ready=1; break; fi; sleep 5; done; fi; fi; if [ "$boot_ready" -eq 1 ] && [ "$package_ready" -eq 1 ]; then sleep 10; if timeout 600 flutter test --no-pub --concurrency=1 -d emulator-5554 integration_test; then exit 0; fi; fi; echo "Android integration attempt $attempt failed (boot_ready=$boot_ready package_ready=$package_ready)."; timeout 10 adb devices -l || true; if [ "$attempt" -lt 2 ]; then timeout 10 adb reconnect || true; sleep 15; fi; done; echo "Android SQLite/document integration tests failed after bounded retries."; timeout 20 adb logcat -d -t 2000 || true; timeout 10 adb shell getprop sys.boot_completed || true; exit 1
 
+      # Integration tests regenerate the Android plugin registrant with dev-only plugins.
+      # Restore Flutter's release-mode plugin configuration before any --no-pub release build.
+      - name: Refresh release plugin registrant after integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter build --config-only
+
       - name: Prepare optional production signing
         shell: bash
         env:
