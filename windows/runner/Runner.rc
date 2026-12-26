@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "academic_os" "\0"
+            VALUE "CompanyName", "EduNivora" "\0"
+            VALUE "FileDescription", "EduNivora AcademicOS" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "academic_os" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 EduNivora. All rights reserved." "\0"
             VALUE "OriginalFilename", "academic_os.exe" "\0"
-            VALUE "ProductName", "academic_os" "\0"
+            VALUE "ProductName", "EduNivora AcademicOS" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

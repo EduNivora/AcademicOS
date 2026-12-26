@@ -24,6 +24,7 @@ class AcademicAiScreen extends StatefulWidget {
   final CourseUseCases courseUseCases;
   final TaskUseCases taskUseCases;
   final Future<void> Function()? onDataChanged;
+  final bool embedded;
 
   const AcademicAiScreen({
     super.key,
@@ -34,6 +35,7 @@ class AcademicAiScreen extends StatefulWidget {
     required this.courseUseCases,
     required this.taskUseCases,
     this.onDataChanged,
+    this.embedded = false,
   });
 
   @override
@@ -52,11 +54,17 @@ class _AcademicAiScreenState extends State<AcademicAiScreen> {
     ),
   ];
 
+  bool _showAllPrompts = false;
+
   final List<String> _suggestedPrompts = [
-    'كم باقي على أول اختبار وماذا أحتاج للمذاكرة؟',
+    'أنشئ لي المواد التالية: الرياضيات، الفيزياء، البرمجة، وقواعد البيانات',
+    'أنشئ مادة هندسة البرمجيات وأضف لها مهمة بحث الأحد القادم واختباراً بنهاية الشهر',
     'أنشئ لي مهمة لمراجعة مادة الشبكات غداً',
-    'وزع لي خطة مذاكرة لمادة التشفير خلال 3 أيام',
-    'ما أهم مهمة يجب أن أبدأ بها اليوم؟',
+    'أضف اختباراً نصفيّاً لمادة قواعد البيانات بعد 5 أيام',
+    'نظم لي جدول مذاكرة لهذا الأسبوع',
+    'وزع لي خطة مراجعة خلال 3 أيام',
+    'لخص لي أحدث ملف محاضرة محلي',
+    'راجع مهامي وتقدمي الدراسي اليوم',
   ];
 
   bool _isSending = false;
@@ -255,10 +263,11 @@ class _AcademicAiScreenState extends State<AcademicAiScreen> {
           _isGeminiReady = false;
         });
       }
-      if (error.code == 'ai_not_configured' && mounted) {
+      if (mounted && (error.code == 'ai_not_configured' || error.statusCode == null || error.statusCode! >= 500)) {
         setState(() => _isGeminiReady = false);
-        reply = await _runLocalCommand(trimmed) ?? error.message;
       }
+      reply = await _runLocalCommand(trimmed) ??
+          'تعذر الاتصال بالخدمة السحابية؛ تم التحول للمحرك المحلي:\n\n${_buildLocalAssistantReply(trimmed)}';
     } catch (error) {
       debugPrint('Academic assistant request failed: ${error.runtimeType}');
       reply = 'تعذر تنفيذ الطلب بسبب خطأ غير متوقع. لم أؤكد نجاح أي تغيير.';
@@ -315,7 +324,7 @@ $userMessage''';
     if (actions.isEmpty) {
       return lead.isEmpty
           ? 'لم يتم تنفيذ أي إجراء. وضّح البيانات المطلوبة أو أعد صياغة الطلب.'
-          : '\$lead\n\nلم يتم تنفيذ أي إجراء أو تغيير في البيانات.';
+          : '$lead\n\nلم يتم تنفيذ أي إجراء أو تغيير في البيانات.';
     }
 
     final calls = <AcademicAssistantToolCall>[];
@@ -334,12 +343,143 @@ $userMessage''';
     )).message;
   }
 
+  List<AcademicAssistantToolCall> _parseLocalActionBatch(String input) {
+    final normalized = input.trim();
+    final calls = <AcademicAssistantToolCall>[];
+
+    // 1. Compound command: explicit Course creation + Task (+ optional Exam)
+    final hasExplicitCourseCreate = RegExp(
+      r'(?:أنشئ|انشئ|أضف|اضف|سجل)\s+(?:لي\s+)?(?:مادة|مقرر)',
+    ).hasMatch(normalized);
+    final hasTaskWord = RegExp(r'(مهمة|واجب|بحث)').hasMatch(normalized);
+    final hasExamWord = RegExp(r'(اختبار|امتحان)').hasMatch(normalized);
+    if (hasExplicitCourseCreate && (hasTaskWord || hasExamWord)) {
+      final courseMatch = RegExp(
+        r'(?:أنشئ|انشئ|أضف|اضف|سجل)\s+(?:لي\s+)?(?:مادة|مقرر)\s+(?:باسم\s+)?([^\n،,]+?)(?=\s+(?:وأضف|واضف|ومهمة|وأنشئ|وانشئ|مع|و|$))',
+      ).firstMatch(normalized);
+      final courseName = courseMatch?.group(1)?.trim();
+      if (courseName != null && courseName.length >= 2) {
+        calls.add(
+          AcademicAssistantToolCall(
+            name: 'create_material',
+            arguments: {'name': courseName},
+          ),
+        );
+        if (hasTaskWord) {
+          final taskMatch = RegExp(
+            r'(?:مهمة|واجب)\s+([^\n،,]+?)(?=\s+(?:موعدها|الأحد|الاحد|غداً|غدا|وأنشئ|وانشئ|واختبار|$))',
+          ).firstMatch(normalized);
+          final taskTitle = taskMatch?.group(1)?.trim().isNotEmpty == true
+              ? taskMatch!.group(1)!.trim()
+              : 'مهمة $courseName';
+          calls.add(
+            AcademicAssistantToolCall(
+              name: 'create_task',
+              arguments: {
+                'title': taskTitle,
+                'course_name': courseName,
+                'priority': 'high',
+                'end_date_time': DateTime.now()
+                    .add(const Duration(days: 3))
+                    .toIso8601String(),
+              },
+            ),
+          );
+        }
+        if (hasExamWord) {
+          calls.add(
+            AcademicAssistantToolCall(
+              name: 'create_exam',
+              arguments: {
+                'title': 'اختبار $courseName',
+                'course_name': courseName,
+                'exam_date': DateTime.now()
+                    .add(const Duration(days: 14))
+                    .toIso8601String(),
+              },
+            ),
+          );
+        }
+        if (calls.length >= 2) return calls;
+        calls.clear();
+      }
+    }
+
+    // 2. Batch multi-course creation
+    final batchMatch = RegExp(
+      r'(?:المواد|مواد|المقررات|مقررات)(?:\s+التالية)?\s*[:\-]?\s*(.+)$',
+    ).firstMatch(normalized);
+    if (batchMatch != null &&
+        RegExp(r'(أنشئ|انشئ|أضف|اضف|سجل)').hasMatch(normalized)) {
+      final rawList = batchMatch.group(1) ?? '';
+      final parts = rawList
+          .split(RegExp(r'[،,;\n]+|\s+و(?=\S)'))
+          .map((e) => e.replaceFirst(RegExp(r'^و(?=\S)'), '').trim())
+          .where((e) => e.length >= 2)
+          .toList();
+      if (parts.length >= 2) {
+        return parts
+            .map(
+              (name) => AcademicAssistantToolCall(
+                name: 'create_material',
+                arguments: {'name': name},
+              ),
+            )
+            .toList(growable: false);
+      }
+    }
+
+    // 3. Single local command fallback
+    final single = const AcademicAssistantCommandParser().parse(normalized);
+    if (single != null) return [single];
+    return const [];
+  }
+
+  Future<bool?> _showPlanPreviewConfirmation(
+    List<AcademicAssistantToolCall> calls,
+  ) {
+    if (!mounted) return Future.value(null);
+    final summaryLines = calls.asMap().entries.map((entry) {
+      final i = entry.key + 1;
+      final c = entry.value;
+      final label = _actionLabel(c.name);
+      final target =
+          c.arguments['name'] ??
+          c.arguments['title'] ??
+          c.arguments['course_name'] ??
+          '';
+      final suffix = target.toString().trim().isEmpty ? '' : ': $target';
+      return '$i. $label$suffix';
+    }).join('\n');
+
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('معاينة التنفيذ قبل الحفظ في SQLite'),
+        content: Text(
+          'سيتم تنفيذ العمليات التالية عبر خدمات التطبيق الرسمية فقط بعد موافقتك:\n\n$summaryLines',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('اعتماد وتنفيذ'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<String?> _runLocalCommand(String input) async {
-    final call = const AcademicAssistantCommandParser().parse(input);
-    if (call == null) return null;
-    return (await _executeTrackedActions([
-      call,
-    ], source: 'local_command')).message;
+    final calls = _parseLocalActionBatch(input);
+    if (calls.isEmpty) return null;
+    return (await _executeTrackedActions(
+      calls,
+      source: 'local_command',
+    )).message;
   }
 
   Future<bool?> _showActionConfirmation(
@@ -424,6 +564,28 @@ $userMessage''';
         runId: runId,
         status: 'awaiting_confirmation',
       );
+      final hasNonDestructiveWrites = calls.any(
+        (c) => c.name != 'generate_report' && !destructiveActions.contains(c.name),
+      );
+      if (hasNonDestructiveWrites) {
+        final planApproved = await _showPlanPreviewConfirmation(calls);
+        if (planApproved != true) {
+          await ledger.finalizePendingAssistantActionSteps(
+            runId,
+            status: 'cancelled',
+            failureCode: 'user_cancelled',
+          );
+          await ledger.updateAssistantActionRun(
+            runId: runId,
+            status: 'cancelled',
+            failureCode: 'user_cancelled',
+          );
+          return const _AssistantTrackedRunResult(
+            message: 'تم إلغاء العملية — لم يتم إجراء أي تعديل على قاعدة البيانات المحلية.',
+            succeeded: false,
+          );
+        }
+      }
       final approvedDestructiveActions = <int>{};
       for (var index = 0; index < calls.length; index++) {
         final call = calls[index];
@@ -892,9 +1054,9 @@ $userMessage''';
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final statusColor = _isGeminiReady
-        ? Colors.green
+        ? const Color(0xFF0284C7)
         : _hasCloudSession
-        ? Colors.orange
+        ? const Color(0xFFE5850A)
         : Colors.blueGrey;
     final statusText = _isCheckingSession
         ? 'جارٍ التحقق من الاتصال...'
@@ -904,25 +1066,12 @@ $userMessage''';
         ? 'الحساب متصل — خدمة Gemini غير جاهزة حالياً'
         : 'المساعد المحلي يعمل';
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('المساعد الذكي'),
-        actions: [
-          IconButton(
-            tooltip: 'سجل التنفيذ',
-            onPressed: _isSending ? null : _showExecutionHistory,
-            icon: const Icon(Icons.history_rounded),
-          ),
-          TextButton.icon(
-            onPressed: _isSending
-                ? null
-                : () => setState(() => _messages.clear()),
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('إعادة'),
-          ),
-        ],
-      ),
-      body: Column(
+    final scheme = Theme.of(context).colorScheme;
+    final visiblePrompts = _showAllPrompts
+        ? _suggestedPrompts
+        : _suggestedPrompts.take(4).toList();
+
+    final bodyContent = Column(
         children: [
           Container(
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -945,13 +1094,30 @@ $userMessage''';
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    statusText,
+                    '$statusText • معاينة وتأكيد قبل الحفظ',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: statusColor,
+                      fontSize: 12.5,
                     ),
                   ),
                 ),
+                if (widget.embedded) ...[
+                  IconButton(
+                    tooltip: 'سجل التنفيذ',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _isSending ? null : _showExecutionHistory,
+                    icon: const Icon(Icons.history_rounded, size: 20),
+                  ),
+                  IconButton(
+                    tooltip: 'إعادة المحادثة',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _isSending
+                        ? null
+                        : () => setState(() => _messages.clear()),
+                    icon: const Icon(Icons.refresh_rounded, size: 20),
+                  ),
+                ],
               ],
             ),
           ),
@@ -971,7 +1137,7 @@ $userMessage''';
               child: MaterialBanner(
                 leading: const Icon(Icons.warning_amber_rounded),
                 content: Text(
-                  'تم رصد ${_interruptedRunsDetected} عملية توقفت بعد إعادة تشغيل التطبيق. '
+                  'تم رصد $_interruptedRunsDetected عملية توقفت بعد إعادة تشغيل التطبيق. '
                   'لم تُعد أي خطوة تلقائياً؛ راجع السجل قبل تكرار الطلب.',
                 ),
                 actions: [
@@ -989,18 +1155,36 @@ $userMessage''';
             ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 52,
+            height: 50,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
-              itemCount: _suggestedPrompts.length,
+              itemCount: visiblePrompts.length + 1,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final prompt = _suggestedPrompts[index];
+                if (index == visiblePrompts.length) {
+                  return ActionChip(
+                    label: Text(
+                      _showAllPrompts ? 'أقل' : 'المزيد (+4)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                    backgroundColor: scheme.primaryContainer,
+                    onPressed: () =>
+                        setState(() => _showAllPrompts = !_showAllPrompts),
+                  );
+                }
+                final prompt = visiblePrompts[index];
                 return ActionChip(
-                  label: Text(prompt, style: const TextStyle(fontSize: 12)),
+                  label: Text(
+                    prompt,
+                    style: TextStyle(fontSize: 12, color: scheme.onSurface),
+                  ),
                   onPressed: _isSending ? null : () => _sendPrompt(prompt),
-                  backgroundColor: Colors.indigo.shade50,
+                  backgroundColor: scheme.surfaceContainerLow,
                 );
               },
             ),
@@ -1133,7 +1317,31 @@ $userMessage''';
             ),
           ),
         ],
+      );
+
+    if (widget.embedded) {
+      return bodyContent;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('المساعد الذكي'),
+        actions: [
+          IconButton(
+            tooltip: 'سجل التنفيذ',
+            onPressed: _isSending ? null : _showExecutionHistory,
+            icon: const Icon(Icons.history_rounded),
+          ),
+          TextButton.icon(
+            onPressed: _isSending
+                ? null
+                : () => setState(() => _messages.clear()),
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('إعادة'),
+          ),
+        ],
       ),
+      body: bodyContent,
     );
   }
 }

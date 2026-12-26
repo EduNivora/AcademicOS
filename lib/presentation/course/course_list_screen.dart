@@ -14,11 +14,13 @@ import 'course_detail_screen.dart';
 class CourseListScreen extends StatefulWidget {
   final CourseUseCases courseUseCases;
   final TaskUseCases taskUseCases;
+  final bool embedded;
 
   const CourseListScreen({
     super.key,
     required this.courseUseCases,
     required this.taskUseCases,
+    this.embedded = false,
   });
 
   @override
@@ -177,7 +179,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('المواد')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('المواد')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(

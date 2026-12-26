@@ -30,7 +30,7 @@ class AppLockService {
     if (storedHash == null || storedHash.isEmpty) return false;
 
     var verified = false;
-    if (storedHash.startsWith('argon2id')) {
+    if (storedHash.startsWith('argon2id\$')) {
       verified = await _secureStorageService.verifyPasswordVerifier(
         pin,
         storedHash,
@@ -70,7 +70,11 @@ class AppLockService {
     return _localAuthService.isBiometricAvailable();
   }
 
-  Future<bool> authenticateBiometric() {
+  Future<bool> authenticateBiometric() async {
+    final lockout = await getPinLockoutRemaining();
+    if (lockout != null && lockout > Duration.zero) {
+      return false;
+    }
     return _localAuthService.authenticate();
   }
 

@@ -117,9 +117,9 @@ class AboutScreen extends StatelessWidget {
                     Color(0xFF0EA5E9),
                   ]
                 : const <Color>[
-                    Color(0xFF064E3B),
-                    Color(0xFF065F46),
-                    Color(0xFF059669),
+                    Color(0xFF0F2958),
+                    Color(0xFF1E3A8A),
+                    Color(0xFF0284C7),
                   ];
             final accentColor = index == 0
                 ? AppTheme.primary

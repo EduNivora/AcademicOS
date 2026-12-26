@@ -344,6 +344,10 @@ export function createApp({ pool, verifyIdentity, allowedOrigins = [] }) {
   });
 
   app.post("/v1/admin/announcements", async (c) => {
+    const contentLength = Number(c.req.header("Content-Length") ?? "0");
+    if (Number.isFinite(contentLength) && contentLength > 65536) {
+      return jsonError(c, 413, "payload_too_large", "Request payload exceeds 64 KB limit.");
+    }
     const input = await c.req.json().catch(() => null);
     const title = typeof input?.title === "string" ? input.title.trim() : "";
     const body = typeof input?.body === "string" ? input.body.trim() : "";
@@ -375,6 +379,10 @@ export function createApp({ pool, verifyIdentity, allowedOrigins = [] }) {
     const announcementId = c.req.param("id");
     if (!isUuid(announcementId)) {
       return jsonError(c, 400, "invalid_announcement_id", "Invalid announcement id.");
+    }
+    const contentLength = Number(c.req.header("Content-Length") ?? "0");
+    if (Number.isFinite(contentLength) && contentLength > 65536) {
+      return jsonError(c, 413, "payload_too_large", "Request payload exceeds 64 KB limit.");
     }
     const input = await c.req.json().catch(() => null);
     const title = typeof input?.title === "string" ? input.title.trim() : "";

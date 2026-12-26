@@ -30,7 +30,9 @@ class AuthSecureStorageService {
   static const int _argonParallelism = 1;
   static const int _argonHashLength = 32;
 
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
 
   Future<String> getDatabasePassword() async {
     final existingPassword = await _secureStorage.read(key: _dbPasswordKey);

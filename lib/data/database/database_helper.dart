@@ -204,6 +204,9 @@ class DatabaseHelper {
 
   Future<void> _onConfigure(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON');
+    try {
+      await db.rawQuery('PRAGMA busy_timeout = 5000');
+    } catch (_) {}
     // PRAGMA journal_mode = WAL returns a result row. On Android's native
     // SQLiteDatabase.execSQL (used by sqflite's execute()), any statement that
     // returns rows throws SQLiteException. Use rawQuery() and guard gracefully

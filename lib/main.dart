@@ -199,25 +199,53 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   static const String _languagePreferenceKey =
       'edunivora_language_is_arabic_v1';
+  static const String _darkModePreferenceKey =
+      'edunivora_dark_mode_v1';
 
   bool _isDarkMode = false;
   bool _isArabic = true;
   bool _languageChangedByUser = false;
+  bool _themeChangedByUser = false;
 
   @override
   void initState() {
     super.initState();
-    _restoreLanguagePreference();
+    _restorePreferences();
   }
 
-  Future<void> _restoreLanguagePreference() async {
+  Future<void> _restorePreferences() async {
     try {
       final preferences = await SharedPreferences.getInstance();
       final savedLanguage = preferences.getBool(_languagePreferenceKey);
-      if (!mounted || savedLanguage == null || _languageChangedByUser) return;
-      setState(() => _isArabic = savedLanguage);
+      final savedDarkMode = preferences.getBool(_darkModePreferenceKey);
+      if (!mounted) return;
+      setState(() {
+        if (savedLanguage != null && !_languageChangedByUser) {
+          _isArabic = savedLanguage;
+        }
+        if (savedDarkMode != null && !_themeChangedByUser) {
+          _isDarkMode = savedDarkMode;
+        }
+      });
     } catch (_) {
-      // Language preference is optional; default to Arabic on read failure.
+      // Preferences are optional; keep safe defaults on read failure.
+    }
+  }
+
+  void _setDarkMode(bool isDarkMode) {
+    _themeChangedByUser = true;
+    if (_isDarkMode != isDarkMode) {
+      setState(() => _isDarkMode = isDarkMode);
+    }
+    unawaited(_persistDarkModePreference(isDarkMode));
+  }
+
+  Future<void> _persistDarkModePreference(bool isDarkMode) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool(_darkModePreferenceKey, isDarkMode);
+    } catch (_) {
+      // A preference write failure must not prevent toggling the current UI.
     }
   }
 
@@ -265,7 +293,7 @@ class _MyAppState extends State<MyApp> {
         courseUseCases: widget.courseUseCases,
         isDarkMode: _isDarkMode,
         isArabic: _isArabic,
-        onThemeChanged: (value) => setState(() => _isDarkMode = value),
+        onThemeChanged: _setDarkMode,
         onLanguageChanged: _setLanguage,
       ),
     );

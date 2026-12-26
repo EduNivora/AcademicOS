@@ -13,7 +13,8 @@ class AcademicActionExecutor {
 
     if (action == 'register_schedule') {
       final day = payload['day'] ?? 'اليوم';
-      final time = payload['time'] ?? '09:00';
+      final time = (payload['time'] ?? '09:00').toString();
+      final endTime = (payload['endTime'] ?? _defaultEndTime(time)).toString();
       final hall = payload['hall'] ?? 'المبنى الرئيسي';
       final courseName = payload['courseName'] ?? 'مادة';
 
@@ -32,7 +33,7 @@ class AcademicActionExecutor {
           'course_id': courseId,
           'day_of_week': day,
           'start_time': time,
-          'end_time': time,
+          'end_time': endTime,
           'location': hall,
           'reminder_enabled': 1,
         },
@@ -167,5 +168,19 @@ class AcademicActionExecutor {
     if (finalWeight <= 0 || finalWeight >= 100) return 0;
     final required = ((target - weightedCurrent) / finalWeight) * 100;
     return required.clamp(0, 100);
+  }
+
+  static String _defaultEndTime(String startTime) {
+    final parts = startTime.split(':');
+    if (parts.length == 2) {
+      final hour = int.tryParse(parts[0]);
+      final minute = int.tryParse(parts[1]);
+      if (hour != null && minute != null && hour >= 0 && hour < 24 && minute >= 0 && minute < 60) {
+        final endHour = math.min(23, hour + 1);
+        final endMinute = (hour == 23) ? 59 : minute;
+        return '${endHour.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}';
+      }
+    }
+    return '10:00';
   }
 }

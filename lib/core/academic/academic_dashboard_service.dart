@@ -1,4 +1,5 @@
 import '../../data/models/exam_model.dart';
+import 'gpa_calculator.dart';
 import '../../domain/entities/course_entity.dart';
 import '../../domain/entities/task_entity.dart';
 
@@ -49,16 +50,13 @@ class AcademicDashboardService {
             (task) => !task.isCompleted && task.priority == TaskPriority.urgent)
         .length;
 
-    final averageCourseScore = courses.isEmpty
+    final gradedPercentages = courses
+        .map(GpaCalculator.coursePercentage)
+        .whereType<double>()
+        .toList();
+    final averageCourseScore = gradedPercentages.isEmpty
         ? 0.0
-        : courses.fold<double>(0, (sum, course) {
-              final value = ((course.midGrade ?? 0) +
-                      (course.practicalGrade ?? 0) +
-                      (course.finalGrade ?? 0)) /
-                  3;
-              return sum + value;
-            }) /
-            courses.length;
+        : gradedPercentages.reduce((a, b) => a + b) / gradedPercentages.length;
 
     final upcomingExams =
         exams.where((exam) => exam.examDate.isAfter(DateTime.now())).length;
@@ -79,11 +77,8 @@ class AcademicDashboardService {
 
     final atRiskCourses = courses
         .where((course) {
-          final average = ((course.midGrade ?? 0) +
-                  (course.practicalGrade ?? 0) +
-                  (course.finalGrade ?? 0)) /
-              3;
-          return average < 60;
+          final percent = GpaCalculator.coursePercentage(course);
+          return percent != null && percent < 60;
         })
         .map((course) => course.name)
         .take(3)

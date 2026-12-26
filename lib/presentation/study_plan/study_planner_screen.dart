@@ -383,7 +383,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: day.isCompleted
-                                                ? Colors.green.shade700
+                                                ? const Color(0xFF0284C7)
                                                 : Colors.black87,
                                           ),
                                         ),

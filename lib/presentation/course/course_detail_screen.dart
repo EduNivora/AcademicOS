@@ -399,7 +399,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                                     : 'لا توجد امتحانات قادمة',
                                 style: TextStyle(
                                   color: nextExam.isNotEmpty
-                                      ? Colors.green.shade700
+                                      ? const Color(0xFF0284C7)
                                       : Colors.grey.shade700,
                                 ),
                               ),

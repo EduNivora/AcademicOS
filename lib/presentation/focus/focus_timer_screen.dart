@@ -298,7 +298,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                     progress: _progressPercent / 100,
                     color: _phase == _TimerPhase.focus
                         ? const Color(0xFF7C3AED)
-                        : const Color(0xFF22C55E),
+                        : const Color(0xFF0284C7),
                     backgroundColor: Colors.white12,
                   ),
                   child: SizedBox(

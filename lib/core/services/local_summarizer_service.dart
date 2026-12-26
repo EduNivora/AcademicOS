@@ -38,9 +38,8 @@ class LocalSummarizerService {
       if (text.length > maxChars) text = text.substring(0, maxChars);
 
       text = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-      text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-
       final rawLines = text.split('\n');
+      text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
       final Set<String> headingWords = {};
       for (final raw in rawLines) {
         final line = raw.trim();
