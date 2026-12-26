@@ -264,9 +264,7 @@ class _AcademicAiScreenState extends State<AcademicAiScreen> {
         });
       }
       if (mounted &&
-          (error.code == 'ai_not_configured' ||
-              error.statusCode == null ||
-              error.statusCode! >= 500)) {
+          (error.code == 'ai_not_configured' || error.statusCode >= 500)) {
         setState(() => _isGeminiReady = false);
       }
       reply =
