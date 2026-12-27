@@ -226,7 +226,8 @@ jobs:
         run: |
           set -euo pipefail
           flutter pub get
-          flutter build --config-only
+          test -s .flutter-plugins-dependencies
+          echo "Flutter plugin dependency metadata refreshed for the release build."
 
       - name: Prepare optional production signing
         shell: bash
