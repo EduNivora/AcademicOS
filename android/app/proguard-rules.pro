@@ -6,7 +6,9 @@
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.util.** { *; }
 -keep class io.flutter.view.** { *; }
--keep class io.flutter.embedding.** { *; }
+# Do not keep the entire Flutter embedding: it also retains optional Play Store deferred-component classes.
+# The app does not declare deferred-components or use FlutterPlayStoreSplitApplication.
+# Flutter's generated registrant and plugin consumer rules preserve the classes actually used.
 
 # flutter_secure_storage & Tink / AndroidX Security
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
