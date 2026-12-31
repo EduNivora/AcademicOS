@@ -350,3 +350,31 @@ screen and is cached locally for offline reading; academic records and files
 are never uploaded to Neon.
 
 > **Release 1 delivery scope:** EduNivora ships as an Android application only. The Web application, Web administration, and Cloudflare Pages deployment are deferred to a future release. Backup and restore are excluded from AcademicOS. Production SQLite encryption remains a separate product decision. Do not treat the existing Web source files as supported Release 1 delivery features.
+
+---
+
+## Project Ownership & Developer Links | الملكية وروابط المطور
+
+**Project:** AcademicOS  
+**Engineering Identity:** M.GH.AL  
+**Developer:** Mohammed Ghaleb Alaosimi  
+**Role:** Full-Stack Developer · Software Engineer · IT Student  
+**Part of the M.GH.AL Technology Ecosystem** — Developed and maintained by **Mohammed Ghaleb Alaosimi**.
+
+### Project & Portfolio Links | روابط المشروع والموقع الرسمي
+
+- **Repository:** [AcademicOS on GitHub](https://github.com/mghalaosimi-web/AcademicOS)
+- **Live Website (Cloudflare Pages):** [mghalaosimi.pages.dev](https://mghalaosimi.pages.dev)
+- **M.GH.AL Official Portfolio (Vercel):** [mghalaosimi-web.vercel.app](https://mghalaosimi-web.vercel.app)
+
+### Developer & Professional Profiles | الملف المهني للمطور
+
+- **GitHub:** [mghalaosimi-web](https://github.com/mghalaosimi-web)
+- **LinkedIn:** [Mohammed Alaosimi](https://www.linkedin.com/in/mohammed-alaosimi-038155443/)
+- **ORCID:** [0009-0000-6007-3170](https://orcid.org/0009-0000-6007-3170)
+- **Credly:** [Mohammed Ghaleb Al-Aosimi](https://www.credly.com/users/mohammed-ghaleb-al-aosimi)
+
+### Contact & Social Links | روابط التواصل
+
+- **Instagram:** [@q_v94](https://www.instagram.com/q_v94/)
+- **TikTok:** [@m.gh.al.2006](https://www.tiktok.com/@m.gh.al.2006)

@@ -9,7 +9,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// تفصل هذا عن قاعدة البيانات لتمنحنا مرونة في تغيير آلية التخزين لاحقًا.
 class SecureStorageService {
   SecureStorageService({FlutterSecureStorage? storage})
-    : _secureStorage = storage ?? const FlutterSecureStorage();
+    : _secureStorage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(encryptedSharedPreferences: true),
+          );
 
   static const String _dbPasswordKey = 'academic_os_db_password';
   final FlutterSecureStorage _secureStorage;

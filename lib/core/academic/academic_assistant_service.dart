@@ -53,15 +53,17 @@ class AcademicAssistantService {
     String response;
     switch (parsedIntent.intent) {
       case AcademicIntent.calculateGpa:
-        response = 'وظائف توزيع الدرجات وحساب المعدل مؤجلة إلى تحديث مستقبلي من AcademicOS.';
+        response =
+            'وظائف توزيع الدرجات وحساب المعدل مؤجلة إلى تحديث مستقبلي من AcademicOS.';
         break;
       case AcademicIntent.queryExams:
         if (upcomingExam == null) {
           response =
               'لا توجد اختبارات قادمة في سجلك الحالي، ويمكنك استخدام الوقت لتجهيز خطة مذاكرة جديدة.';
         } else {
-          final remainingDays =
-              upcomingExam.examDate.difference(DateTime.now()).inDays;
+          final remainingDays = upcomingExam.examDate
+              .difference(DateTime.now())
+              .inDays;
           response =
               'أقرب اختبار قادم هو "${upcomingExam.title}" في ${upcomingExam.examDate.day}/${upcomingExam.examDate.month}/${upcomingExam.examDate.year}. '
               'يبقى $remainingDays يومًا فقط. أفضل خطة: مراجعة الوحدة الأساسية، ثم حل أسئلة سابقة، ثم اختبار قصير قبل الموعد.';
@@ -82,8 +84,9 @@ class AcademicAssistantService {
         }
         break;
       case AcademicIntent.studyPlanRequest:
-        final focusCourse =
-            courses.isNotEmpty ? courses.first.name : 'المادة الأساسية';
+        final focusCourse = courses.isNotEmpty
+            ? courses.first.name
+            : 'المادة الأساسية';
         response =
             'خطة المذاكرة المقترحة: تبدأ بـ 25 دقيقة مراجعة في $focusCourse، ثم 15 دقيقة تمارين، ثم 10 دقائق مراجعة سريعة. '
             'الأولوية اليوم هي إكمال ${urgentTasks.isNotEmpty ? urgentTasks.first.title : 'أهم مهمة معلقة لديك'}.';
@@ -119,4 +122,3 @@ class AcademicAssistantService {
     return AcademicAssistantResult(response: response);
   }
 }
-

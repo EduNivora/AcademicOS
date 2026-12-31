@@ -34,7 +34,8 @@ class _FakeBrowserLauncher implements OAuthBrowserLauncher {
   final Future<void> Function(
     Uri authorizationUrl,
     _FakeBrowserLauncher launcher,
-  ) onLaunch;
+  )
+  onLaunch;
 
   void Function(Uri deepLink)? _onDeepLink;
   void Function()? _onCustomTabClosed;
@@ -113,7 +114,8 @@ void main() {
       'startGoogleOAuth posts provider/callbackURL and captures challenge cookies without overwriting session store',
       () async {
         final store = _MemorySessionStore();
-        final requests = <({Uri uri, Map<String, String> headers, String? body})>[];
+        final requests =
+            <({Uri uri, Map<String, String> headers, String? body})>[];
 
         Future<PlatformHttpResponse> request(
           Uri uri, {
@@ -153,7 +155,8 @@ void main() {
         expect(requests.length, 1);
         expect(requests.first.uri.path, endsWith('/sign-in/social'));
         expect(requests.first.headers['Origin'], 'http://localhost:43821');
-        final payload = jsonDecode(requests.first.body!) as Map<String, dynamic>;
+        final payload =
+            jsonDecode(requests.first.body!) as Map<String, dynamic>;
         expect(payload['provider'], 'google');
         expect(
           payload['callbackURL'],
@@ -214,12 +217,16 @@ void main() {
 
         final res = await auth.completeOAuthSession(
           verifier: 'ver-xyz',
-          challengeCookieHeader: '__Secure-neon-auth.session_challenge=chal-abc',
+          challengeCookieHeader:
+              '__Secure-neon-auth.session_challenge=chal-abc',
           origin: 'http://localhost:43821',
         );
 
         expect(capturedUri.path, endsWith('/get-session'));
-        expect(capturedUri.queryParameters['neon_auth_session_verifier'], 'ver-xyz');
+        expect(
+          capturedUri.queryParameters['neon_auth_session_verifier'],
+          'ver-xyz',
+        );
         expect(
           capturedHeaders['Cookie'],
           '__Secure-neon-auth.session_challenge=chal-abc',
@@ -245,7 +252,8 @@ void main() {
         String? capturedCallbackUrl;
         int exchangeCallCount = 0;
         int verifySessionCallCount = 0;
-        ({int statusCode, String? location, String body})? firstLoopbackResponse;
+        ({int statusCode, String? location, String body})?
+        firstLoopbackResponse;
         ({int statusCode, String? location, String body})? badNonceResponse;
 
         Future<PlatformHttpResponse> neonTransport(
@@ -644,7 +652,10 @@ void main() {
                 ),
               );
               expect(res.statusCode, 302);
-              expect(res.location, contains('edunivora://auth/callback?status=error'));
+              expect(
+                res.location,
+                contains('edunivora://auth/callback?status=error'),
+              );
             } else if (mode == 2) {
               final errUri = Uri.parse(capturedErrorUrl!);
               await _httpGetNoRedirect(
@@ -683,7 +694,11 @@ void main() {
         await expectLater(
           repo.loginWithGoogle(),
           throwsA(
-            isA<StateError>().having((e) => e.message, 'message', 'server_error'),
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              'server_error',
+            ),
           ),
         );
 
@@ -701,79 +716,79 @@ void main() {
       },
     );
 
-    test(
-      'preserves email/password login and OTP verification flows',
-      () async {
-        final secureStorage = AuthSecureStorageService();
-        final localDataSource = AuthLocalDataSourceImpl(secureStorage);
-        final sessionStore = SecureStorageNeonAuthSessionStore(secureStorage);
+    test('preserves email/password login and OTP verification flows', () async {
+      final secureStorage = AuthSecureStorageService();
+      final localDataSource = AuthLocalDataSourceImpl(secureStorage);
+      final sessionStore = SecureStorageNeonAuthSessionStore(secureStorage);
 
-        Future<PlatformHttpResponse> neonTransport(
-          Uri uri, {
-          required String method,
-          required Map<String, String> headers,
-          String? body,
-          required bool withCredentials,
-        }) async {
-          if (uri.path.endsWith('/sign-in/email')) {
-            return const PlatformHttpResponse(
-              statusCode: 200,
-              body:
-                  '{"user":{"id":"u-email","email":"user@edunivora.com","emailVerified":true}}',
-              headers: {
-                'set-cookie': [
-                  '__Secure-neon-auth.session_token=email-cookie; Path=/; HttpOnly; Secure',
-                ],
-              },
-            );
-          }
-          if (uri.path.endsWith('/email-otp/verify-email')) {
-            return const PlatformHttpResponse(
-              statusCode: 200,
-              body:
-                  '{"status":true,"user":{"id":"u-otp","email":"otp@edunivora.com","emailVerified":true}}',
-              headers: {
-                'set-cookie': [
-                  '__Secure-neon-auth.session_token=otp-cookie; Path=/; HttpOnly; Secure',
-                ],
-              },
-            );
-          }
-          throw StateError('Unexpected request: $uri');
+      Future<PlatformHttpResponse> neonTransport(
+        Uri uri, {
+        required String method,
+        required Map<String, String> headers,
+        String? body,
+        required bool withCredentials,
+      }) async {
+        if (uri.path.endsWith('/sign-in/email')) {
+          return const PlatformHttpResponse(
+            statusCode: 200,
+            body:
+                '{"user":{"id":"u-email","email":"user@edunivora.com","emailVerified":true}}',
+            headers: {
+              'set-cookie': [
+                '__Secure-neon-auth.session_token=email-cookie; Path=/; HttpOnly; Secure',
+              ],
+            },
+          );
         }
+        if (uri.path.endsWith('/email-otp/verify-email')) {
+          return const PlatformHttpResponse(
+            statusCode: 200,
+            body:
+                '{"status":true,"user":{"id":"u-otp","email":"otp@edunivora.com","emailVerified":true}}',
+            headers: {
+              'set-cookie': [
+                '__Secure-neon-auth.session_token=otp-cookie; Path=/; HttpOnly; Secure',
+              ],
+            },
+          );
+        }
+        throw StateError('Unexpected request: $uri');
+      }
 
-        final neonAuth = NeonAuthDataSource(
-          request: neonTransport,
-          sessionStore: sessionStore,
-          baseUrl:
-              'https://ep-dry-leaf-baac97v8.neonauth.c-8.eu-central-1.aws.neon.tech/edunivora/auth',
-          webMode: false,
-        );
+      final neonAuth = NeonAuthDataSource(
+        request: neonTransport,
+        sessionStore: sessionStore,
+        baseUrl:
+            'https://ep-dry-leaf-baac97v8.neonauth.c-8.eu-central-1.aws.neon.tech/edunivora/auth',
+        webMode: false,
+      );
 
-        final repo = AuthRepositoryImpl(
-          localDataSource,
-          AuthGoogleDataSourceImpl(
-            browserLauncher: _FakeBrowserLauncher(onLaunch: (_, __) async {}),
-          ),
-          secureStorage,
-          neonAuthDataSource: neonAuth,
-        );
+      final repo = AuthRepositoryImpl(
+        localDataSource,
+        AuthGoogleDataSourceImpl(
+          browserLauncher: _FakeBrowserLauncher(onLaunch: (_, __) async {}),
+        ),
+        secureStorage,
+        neonAuthDataSource: neonAuth,
+      );
 
-        expect(await repo.loginWithEmail('user@edunivora.com', 'pass123'), isTrue);
-        expect(
-          await secureStorage.getNeonAuthCookie(),
-          '__Secure-neon-auth.session_token=email-cookie',
-        );
+      expect(
+        await repo.loginWithEmail('user@edunivora.com', 'pass123'),
+        isTrue,
+      );
+      expect(
+        await secureStorage.getNeonAuthCookie(),
+        '__Secure-neon-auth.session_token=email-cookie',
+      );
 
-        expect(
-          await repo.verifyEmailOtp(email: 'otp@edunivora.com', otp: '123456'),
-          isTrue,
-        );
-        expect(
-          await secureStorage.getNeonAuthCookie(),
-          '__Secure-neon-auth.session_token=otp-cookie',
-        );
-      },
-    );
+      expect(
+        await repo.verifyEmailOtp(email: 'otp@edunivora.com', otp: '123456'),
+        isTrue,
+      );
+      expect(
+        await secureStorage.getNeonAuthCookie(),
+        '__Secure-neon-auth.session_token=otp-cookie',
+      );
+    });
   });
 }

@@ -19,12 +19,15 @@ class AuthRepositoryImpl implements AuthRepository {
     this._secureStorageService, {
     NeonAuthDataSource? neonAuthDataSource,
     NeonAccountDataSource? neonAccountDataSource,
-  }) : _neonAccountDataSource = neonAccountDataSource ?? NeonAccountDataSource(),
-       _neonAuthDataSource = neonAuthDataSource ??
-            NeonAuthDataSource(
-              sessionStore:
-                  SecureStorageNeonAuthSessionStore(_secureStorageService),
-            );
+  }) : _neonAccountDataSource =
+           neonAccountDataSource ?? NeonAccountDataSource(),
+       _neonAuthDataSource =
+           neonAuthDataSource ??
+           NeonAuthDataSource(
+             sessionStore: SecureStorageNeonAuthSessionStore(
+               _secureStorageService,
+             ),
+           );
 
   @override
   Future<UserEntity?> getCurrentUser() async {
@@ -35,7 +38,9 @@ class AuthRepositoryImpl implements AuthRepository {
         if (user is Map) {
           var role = 'user';
           try {
-            final token = await _neonAuthDataSource.getAccessToken(session: session);
+            final token = await _neonAuthDataSource.getAccessToken(
+              session: session,
+            );
             if (token != null) {
               final profile = await _neonAccountDataSource.getProfile(token);
               role = profile['role']?.toString() ?? 'user';
@@ -43,10 +48,7 @@ class AuthRepositoryImpl implements AuthRepository {
           } catch (_) {
             // A profile lookup failure must never grant admin privileges.
           }
-          return _mapNeonUser(
-            Map<String, dynamic>.from(user),
-            role: role,
-          );
+          return _mapNeonUser(Map<String, dynamic>.from(user), role: role);
         }
       } catch (_) {
         // Do not substitute a different local identity for an offline cloud user.
@@ -58,7 +60,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> isLoggedIn() async {
-    final hasNeonSession = await _secureStorageService.isNeonAuthSessionActive();
+    final hasNeonSession = await _secureStorageService
+        .isNeonAuthSessionActive();
     if (!hasNeonSession) return _localDataSource.isSessionActive();
 
     Map<String, dynamic>? session;
@@ -124,8 +127,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> loginWithGoogle() async {
-    final oauthResult =
-        await _googleDataSource.authenticateWithNeon(_neonAuthDataSource);
+    final oauthResult = await _googleDataSource.authenticateWithNeon(
+      _neonAuthDataSource,
+    );
 
     if (oauthResult.status == GoogleOAuthStatus.cancelled) {
       return false;
@@ -170,7 +174,9 @@ class AuthRepositoryImpl implements AuthRepository {
     // Resolve a real Neon access token immediately after OAuth. The session
     // cookie remains the refreshable credential; short-lived bearer tokens
     // are fetched on demand rather than persisted in local storage.
-    final accessToken = await _neonAuthDataSource.getAccessToken(session: verifiedSession);
+    final accessToken = await _neonAuthDataSource.getAccessToken(
+      session: verifiedSession,
+    );
     if (accessToken == null || accessToken.isEmpty) {
       await _neonAuthDataSource.signOut();
       throw StateError('neon_access_token_missing');
@@ -205,8 +211,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> loginWithUsername(String username, String password) async {
-    final authenticated =
-        await _localDataSource.verifyCredentials(username, password);
+    final authenticated = await _localDataSource.verifyCredentials(
+      username,
+      password,
+    );
     if (authenticated) {
       await _secureStorageService.clearNeonAuthCookie();
       await _secureStorageService.saveNeonAuthSessionActive(false);
@@ -307,7 +315,8 @@ class AuthRepositoryImpl implements AuthRepository {
     final name = neonName.isNotEmpty
         ? neonName
         : (cachedGoogleName.isNotEmpty ? cachedGoogleName : emailName);
-    final createdAt = DateTime.tryParse(user['createdAt']?.toString() ?? '') ??
+    final createdAt =
+        DateTime.tryParse(user['createdAt']?.toString() ?? '') ??
         DateTime.fromMillisecondsSinceEpoch(0);
     return UserEntity(
       id: user['id']?.toString() ?? email,

@@ -20,8 +20,8 @@ class NeonAccountDataSource {
   NeonAccountDataSource({
     PlatformHttpRequest? request,
     String baseUrl = EdunivoraApiConfig.noticesBaseUrl,
-  })  : _request = request ?? platformRequest,
-        _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  }) : _request = request ?? platformRequest,
+       _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
 
   Future<Map<String, dynamic>> getProfile(String accessToken) async {
     final response = await _request(
@@ -38,12 +38,16 @@ class NeonAccountDataSource {
     try {
       decoded = response.body.isEmpty ? null : jsonDecode(response.body);
     } on FormatException {
-      throw const FormatException('Invalid profile response from EduNivora API.');
+      throw const FormatException(
+        'Invalid profile response from EduNivora API.',
+      );
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final message = decoded is Map<String, dynamic>
-          ? (decoded['message'] ?? decoded['error'] ?? 'Profile request failed.')
+          ? (decoded['message'] ??
+                decoded['error'] ??
+                'Profile request failed.')
           : 'Profile request failed.';
       throw NeonAccountException(response.statusCode, message.toString());
     }

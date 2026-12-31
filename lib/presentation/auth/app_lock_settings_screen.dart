@@ -177,7 +177,7 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
             ),
             if (_message != null) ...[
               const SizedBox(height: 24),
-              Text(_message!, style: const TextStyle(color: Colors.green)),
+              Text(_message!, style: const TextStyle(color: Color(0xFF0284C7))),
             ],
           ],
         ),

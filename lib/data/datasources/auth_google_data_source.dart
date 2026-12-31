@@ -6,11 +6,7 @@ import 'neon_auth_data_source.dart';
 import 'oauth_browser_channel.dart';
 import 'oauth_loopback_server.dart';
 
-enum GoogleOAuthStatus {
-  verifierReceived,
-  cancelled,
-  failed,
-}
+enum GoogleOAuthStatus { verifierReceived, cancelled, failed }
 
 class GoogleOAuthResult {
   final GoogleOAuthStatus status;
@@ -34,23 +30,23 @@ class GoogleOAuthResult {
     required String challengeCookieHeader,
     required String origin,
   }) : this._(
-          status: GoogleOAuthStatus.verifierReceived,
-          verifier: verifier,
-          challengeCookieHeader: challengeCookieHeader,
-          origin: origin,
-        );
+         status: GoogleOAuthStatus.verifierReceived,
+         verifier: verifier,
+         challengeCookieHeader: challengeCookieHeader,
+         origin: origin,
+       );
 
   const GoogleOAuthResult.cancelled()
-      : this._(status: GoogleOAuthStatus.cancelled);
+    : this._(status: GoogleOAuthStatus.cancelled);
 
   const GoogleOAuthResult.failed({
     required String errorCode,
     String? errorMessage,
   }) : this._(
-          status: GoogleOAuthStatus.failed,
-          errorCode: errorCode,
-          errorMessage: errorMessage,
-        );
+         status: GoogleOAuthStatus.failed,
+         errorCode: errorCode,
+         errorMessage: errorMessage,
+       );
 }
 
 abstract class AuthGoogleDataSource {
@@ -85,13 +81,13 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
     Duration authTimeout = const Duration(minutes: 5),
     Duration cancelGraceDuration = const Duration(milliseconds: 1500),
     String Function()? nonceGenerator,
-  })  : _browserLauncher =
-            browserLauncher ?? MethodChannelOAuthBrowserLauncher(),
-        _loopbackServerFactory =
-            loopbackServerFactory ?? createOAuthLoopbackServer,
-        _authTimeout = authTimeout,
-        _cancelGraceDuration = cancelGraceDuration,
-        _nonceGenerator = nonceGenerator ?? _generateSecureNonce;
+  }) : _browserLauncher =
+           browserLauncher ?? MethodChannelOAuthBrowserLauncher(),
+       _loopbackServerFactory =
+           loopbackServerFactory ?? createOAuthLoopbackServer,
+       _authTimeout = authTimeout,
+       _cancelGraceDuration = cancelGraceDuration,
+       _nonceGenerator = nonceGenerator ?? _generateSecureNonce;
 
   static String _generateSecureNonce() {
     final random = Random.secure();
@@ -99,10 +95,7 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
     return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
-  Uri _buildDeepLink({
-    required String status,
-    String? nonce,
-  }) {
+  Uri _buildDeepLink({required String status, String? nonce}) {
     return Uri(
       scheme: EdunivoraApiConfig.oauthDeepLinkScheme,
       host: EdunivoraApiConfig.oauthDeepLinkHost,
@@ -114,7 +107,11 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
     );
   }
 
-  String _buildReturnHtml(Uri deepLink, {required String title, required String message}) {
+  String _buildReturnHtml(
+    Uri deepLink, {
+    required String title,
+    required String message,
+  }) {
     final safeHref = deepLink.toString();
     return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -170,13 +167,15 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
               htmlBody: _buildReturnHtml(
                 deepLink,
                 title: 'رابط مصادقة غير صالح',
-                message: 'هذا الطلب منتهي الصلاحية أو غير مطابق للجلسة الحالية.',
+                message:
+                    'هذا الطلب منتهي الصلاحية أو غير مطابق للجلسة الحالية.',
               ),
             );
           }
 
           // Idempotent protection against duplicate/replayed callbacks.
-          if (completer.isCompleted || _consumedNonces.contains(incomingNonce)) {
+          if (completer.isCompleted ||
+              _consumedNonces.contains(incomingNonce)) {
             final deepLink = _buildDeepLink(
               status: 'already_handled',
               nonce: incomingNonce,
@@ -198,7 +197,8 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
             final errorCode = (query['error'] ?? 'oauth_error').trim();
             final errorDesc = query['error_description']?.trim();
             final lowerCode = errorCode.toLowerCase();
-            final outcome = (lowerCode == 'access_denied' ||
+            final outcome =
+                (lowerCode == 'access_denied' ||
                     lowerCode == 'cancelled' ||
                     lowerCode == 'user_cancelled')
                 ? const GoogleOAuthResult.cancelled()
@@ -274,10 +274,7 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
               origin: origin ?? server.origin,
             );
 
-            final deepLink = _buildDeepLink(
-              status: 'ok',
-              nonce: incomingNonce,
-            );
+            final deepLink = _buildDeepLink(status: 'ok', nonce: incomingNonce);
             return OAuthLoopbackResponse(
               statusCode: 302,
               redirectLocation: deepLink.toString(),
@@ -303,12 +300,12 @@ class AuthGoogleDataSourceImpl implements AuthGoogleDataSource {
       );
 
       origin = server.origin;
-      final callbackUrl = Uri.parse(server.callbackUrl).replace(
-        queryParameters: {'nonce': nonce},
-      ).toString();
-      final errorCallbackUrl = Uri.parse(server.errorCallbackUrl).replace(
-        queryParameters: {'nonce': nonce},
-      ).toString();
+      final callbackUrl = Uri.parse(
+        server.callbackUrl,
+      ).replace(queryParameters: {'nonce': nonce}).toString();
+      final errorCallbackUrl = Uri.parse(
+        server.errorCallbackUrl,
+      ).replace(queryParameters: {'nonce': nonce}).toString();
 
       final startResult = await neonAuthDataSource.startGoogleOAuth(
         callbackUrl: callbackUrl,

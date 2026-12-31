@@ -150,7 +150,9 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
 
                   return SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 28),
+                      horizontal: 20,
+                      vertical: 28,
+                    ),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -219,8 +221,9 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                             .textTheme
                                             .bodyLarge
                                             ?.copyWith(
-                                              color:
-                                                  textColor.withValues(alpha: 0.8),
+                                              color: textColor.withValues(
+                                                alpha: 0.8,
+                                              ),
                                               fontSize: 15,
                                             ),
                                       ),
@@ -245,9 +248,7 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                               children: [
                                 Text(
                                   'إعداد ملفك الشخصي',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge
+                                  style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 22,
@@ -256,12 +257,11 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   'أضف بياناتك الأساسية لإنشاء تجربة أكاديمية متكاملة ومرنة.',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
+                                  style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
-                                        color:
-                                            textColor.withValues(alpha: 0.72),
+                                        color: textColor.withValues(
+                                          alpha: 0.72,
+                                        ),
                                         height: 1.6,
                                       ),
                                 ),
@@ -283,8 +283,8 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                   prefix: Icons.person_outline,
                                   validator: (value) =>
                                       value == null || value.trim().isEmpty
-                                          ? 'يرجى إدخال الاسم'
-                                          : null,
+                                      ? 'يرجى إدخال الاسم'
+                                      : null,
                                 ),
                               ),
                               SizedBox(
@@ -297,8 +297,8 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                   prefix: Icons.school_outlined,
                                   validator: (value) =>
                                       value == null || value.trim().isEmpty
-                                          ? 'يرجى إدخال الجامعة'
-                                          : null,
+                                      ? 'يرجى إدخال الجامعة'
+                                      : null,
                                 ),
                               ),
                               SizedBox(
@@ -311,8 +311,8 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                   prefix: Icons.menu_book_rounded,
                                   validator: (value) =>
                                       value == null || value.trim().isEmpty
-                                          ? 'يرجى إدخال التخصص'
-                                          : null,
+                                      ? 'يرجى إدخال التخصص'
+                                      : null,
                                 ),
                               ),
                               SizedBox(
@@ -345,8 +345,8 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                   prefix: Icons.analytics_outlined,
                                   validator: (value) =>
                                       value == null || value.trim().isEmpty
-                                          ? 'يرجى إدخال المستوى'
-                                          : null,
+                                      ? 'يرجى إدخال المستوى'
+                                      : null,
                                 ),
                               ),
                             ],
@@ -366,60 +366,63 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                               children: [
                                 Text(
                                   'اختر صورتك الرمزية',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 14),
                                 Wrap(
                                   spacing: 12,
                                   runSpacing: 12,
-                                  children: [
-                                    ('student', '🎓'),
-                                    ('laptop', '💻'),
-                                    ('book', '📘'),
-                                    ('rocket', '🚀'),
-                                    ('brain', '🧠'),
-                                    ('code', '🧑‍💻'),
-                                  ].map((entry) {
-                                    final key = entry.$1;
-                                    final emoji = entry.$2;
-                                    final selected = _selectedAvatar == key;
-                                    return GestureDetector(
-                                      onTap: () =>
-                                          setState(() => _selectedAvatar = key),
-                                      child: AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 220),
-                                        width: 64,
-                                        height: 64,
-                                        decoration: BoxDecoration(
-                                          color: selected
-                                              ? primary.withValues(alpha: 0.12)
-                                              : Theme.of(context)
-                                                  .scaffoldBackgroundColor,
-                                          borderRadius:
-                                              BorderRadius.circular(18),
-                                          border: Border.all(
-                                            color: selected
-                                                ? primary
-                                                : Colors.transparent,
-                                            width: selected ? 1.5 : 0,
+                                  children:
+                                      [
+                                        ('student', '🎓'),
+                                        ('laptop', '💻'),
+                                        ('book', '📘'),
+                                        ('rocket', '🚀'),
+                                        ('brain', '🧠'),
+                                        ('code', '🧑‍💻'),
+                                      ].map((entry) {
+                                        final key = entry.$1;
+                                        final emoji = entry.$2;
+                                        final selected = _selectedAvatar == key;
+                                        return GestureDetector(
+                                          onTap: () => setState(
+                                            () => _selectedAvatar = key,
                                           ),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            emoji,
-                                            style:
-                                                const TextStyle(fontSize: 30),
+                                          child: AnimatedContainer(
+                                            duration: const Duration(
+                                              milliseconds: 220,
+                                            ),
+                                            width: 64,
+                                            height: 64,
+                                            decoration: BoxDecoration(
+                                              color: selected
+                                                  ? primary.withValues(
+                                                      alpha: 0.12,
+                                                    )
+                                                  : Theme.of(
+                                                      context,
+                                                    ).scaffoldBackgroundColor,
+                                              borderRadius:
+                                                  BorderRadius.circular(18),
+                                              border: Border.all(
+                                                color: selected
+                                                    ? primary
+                                                    : Colors.transparent,
+                                                width: selected ? 1.5 : 0,
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                emoji,
+                                                style: const TextStyle(
+                                                  fontSize: 30,
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
+                                        );
+                                      }).toList(),
                                 ),
                               ],
                             ),
@@ -433,14 +436,17 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
                                 setState(() => _isHoveringAction = false),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: _isHoveringAction
                                     ? [
                                         BoxShadow(
-                                          color: primary.withValues(alpha: 0.25),
+                                          color: primary.withValues(
+                                            alpha: 0.25,
+                                          ),
                                           blurRadius: 20,
                                           offset: const Offset(0, 8),
                                         ),
@@ -508,8 +514,10 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
             : null,
         filled: true,
         fillColor: Theme.of(context).cardColor,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 18,
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(
@@ -519,24 +527,15 @@ class _StudentProfileSetupScreenState extends State<StudentProfileSetupScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(
-            color: primary,
-            width: 1.5,
-          ),
+          borderSide: BorderSide(color: primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(
-            color: Colors.red,
-            width: 1,
-          ),
+          borderSide: const BorderSide(color: Colors.red, width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(
-            color: Colors.red,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: Colors.red, width: 1.5),
         ),
       ),
     );

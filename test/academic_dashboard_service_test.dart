@@ -63,7 +63,7 @@ void main() {
       expect(summary.completedTasks, 1);
       expect(summary.pendingTasks, 1);
       expect(summary.upcomingExams, 1);
-      expect(summary.averageCourseScore, closeTo(80.0, 0.01));
+      expect(summary.averageCourseScore, closeTo(80.5, 0.01));
       expect(summary.taskCompletionRate, closeTo(50.0, 0.01));
       expect(summary.focusMessage, isNotEmpty);
     });

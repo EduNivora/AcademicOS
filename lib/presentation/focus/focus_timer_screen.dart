@@ -155,8 +155,8 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
     final sessionMinutes = (_phase == _TimerPhase.focus)
         ? _focusMinutes
         : (_phase == _TimerPhase.shortBreak)
-            ? _shortBreakMinutes
-            : _longBreakMinutes;
+        ? _shortBreakMinutes
+        : _longBreakMinutes;
 
     if (_phase == _TimerPhase.focus) {
       _completedFocusSessions += 1;
@@ -184,7 +184,8 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
     final title = 'جلسة تركيز - ${selectedCourse.name}';
     final task = TaskModel(
       title: title,
-      description: 'تمت دراسة مركزة لمدة $minutes دقيقة في موضوع ${selectedCourse.name}.',
+      description:
+          'تمت دراسة مركزة لمدة $minutes دقيقة في موضوع ${selectedCourse.name}.',
       type: TaskType.review,
       priority: TaskPriority.medium,
       recurrence: TaskRecurrence.once,
@@ -201,7 +202,9 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم تسجيل $minutes دقيقة من الدراسة في ${selectedCourse.name}.'),
+          content: Text(
+            'تم تسجيل $minutes دقيقة من الدراسة في ${selectedCourse.name}.',
+          ),
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
         ),
@@ -213,11 +216,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
   Widget build(BuildContext context) {
     final selectedCourse = _courses.firstWhere(
       (course) => course.id == _selectedCourseId,
-      orElse: () => CourseModel(
-        name: 'غير محدد',
-        instructor: '',
-        code: '',
-      ),
+      orElse: () => CourseModel(name: 'غير محدد', instructor: '', code: ''),
     );
 
     return Scaffold(
@@ -247,10 +246,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                   children: [
                     const Text(
                       'جلسة المذاكرة الحالية',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<int>(
@@ -274,7 +270,10 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                           ? const [
                               DropdownMenuItem<int>(
                                 value: null,
-                                child: Text('لا توجد مواد', style: TextStyle(color: Colors.white70)),
+                                child: Text(
+                                  'لا توجد مواد',
+                                  style: TextStyle(color: Colors.white70),
+                                ),
                               ),
                             ]
                           : _courses.map((course) {
@@ -298,7 +297,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                     progress: _progressPercent / 100,
                     color: _phase == _TimerPhase.focus
                         ? const Color(0xFF7C3AED)
-                        : const Color(0xFF22C55E),
+                        : const Color(0xFF0284C7),
                     backgroundColor: Colors.white12,
                   ),
                   child: SizedBox(
@@ -436,7 +435,10 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lightbulb_rounded, color: Color(0xFFFBBF24)),
+                    const Icon(
+                      Icons.lightbulb_rounded,
+                      color: Color(0xFFFBBF24),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

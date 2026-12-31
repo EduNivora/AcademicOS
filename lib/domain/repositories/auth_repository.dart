@@ -14,10 +14,7 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
-  Future<bool> verifyEmailOtp({
-    required String email,
-    required String otp,
-  });
+  Future<bool> verifyEmailOtp({required String email, required String otp});
   Future<void> resendEmailVerificationOtp(String email);
   Future<String?> getCloudAccessToken();
   Future<bool> loginWithGoogle();

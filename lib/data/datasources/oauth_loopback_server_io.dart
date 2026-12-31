@@ -17,9 +17,9 @@ class IoOAuthLoopbackServer implements OAuthLoopbackServer {
     int port = EdunivoraApiConfig.oauthLoopbackPort,
     String callbackPath = EdunivoraApiConfig.oauthCallbackPath,
     String errorPath = EdunivoraApiConfig.oauthErrorPath,
-  })  : _requestedPort = port,
-        _callbackPath = callbackPath,
-        _errorPath = errorPath;
+  }) : _requestedPort = port,
+       _callbackPath = callbackPath,
+       _errorPath = errorPath;
 
   @override
   int get port => _server?.port ?? _requestedPort;

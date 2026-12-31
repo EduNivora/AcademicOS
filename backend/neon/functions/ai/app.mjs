@@ -1,4 +1,4 @@
-const MODEL = "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const SYSTEM = `أنت EduNivora AI، مساعد أكاديمي متخصص.
 أجب بلغة الطالب، وقدم شرحًا وخطوات عملية. لا تخترع درجات أو مواعيد أو حقائق غير موجودة في البيانات.
@@ -27,15 +27,22 @@ export function createNeonIdentityVerifier({ authBaseUrl, jwksUrl, fetchImpl = f
     const header = decodeJson(parts[0]);
     const claims = decodeJson(parts[1]);
     if (header.alg !== "EdDSA" || typeof header.kid !== "string") throw new Error("Unsupported JWT");
-    if (!keys || Date.now() >= expiresAt) {
+    const refreshJwks = async () => {
       const response = await fetchImpl(jwksUrl, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error("JWKS unavailable");
       const jwks = await response.json();
       if (!Array.isArray(jwks.keys)) throw new Error("Invalid JWKS");
       keys = jwks.keys;
       expiresAt = Date.now() + 300_000;
+    };
+    if (!keys || Date.now() >= expiresAt) {
+      await refreshJwks();
     }
-    const jwk = keys.find((item) => item.kid === header.kid && item.kty === "OKP" && item.crv === "Ed25519");
+    let jwk = keys.find((item) => item.kid === header.kid && item.kty === "OKP" && item.crv === "Ed25519");
+    if (!jwk) {
+      await refreshJwks();
+      jwk = keys.find((item) => item.kid === header.kid && item.kty === "OKP" && item.crv === "Ed25519");
+    }
     if (!jwk) throw new Error("Signing key not found");
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "Ed25519" }, false, ["verify"]);
     const valid = await crypto.subtle.verify(

@@ -20,14 +20,14 @@ class CourseMaterialModel {
   });
 
   Map<String, dynamic> toMap() => {
-        if (id != null) 'id': id,
-        'course_id': courseId,
-        'title': title,
-        'file_path': filePath,
-        'file_type': fileType,
-        'created_at': createdAt ?? DateTime.now().toIso8601String(),
-        if (fileBytes != null) 'file_bytes': fileBytes,
-      };
+    if (id != null) 'id': id,
+    'course_id': courseId,
+    'title': title,
+    'file_path': filePath,
+    'file_type': fileType,
+    'created_at': createdAt ?? DateTime.now().toIso8601String(),
+    if (fileBytes != null) 'file_bytes': fileBytes,
+  };
 
   factory CourseMaterialModel.fromMap(Map<String, dynamic> map) =>
       CourseMaterialModel(
@@ -39,8 +39,6 @@ class CourseMaterialModel {
         createdAt: map['created_at'] as String?,
         fileBytes: map['file_bytes'] == null
             ? null
-            : Uint8List.fromList(
-                List<int>.from(map['file_bytes'] as List),
-              ),
+            : Uint8List.fromList(List<int>.from(map['file_bytes'] as List)),
       );
 }

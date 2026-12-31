@@ -32,9 +32,9 @@ class Announcement {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'body': body,
-        'published_at': publishedAt.toUtc().toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'body': body,
+    'published_at': publishedAt.toUtc().toIso8601String(),
+  };
 }

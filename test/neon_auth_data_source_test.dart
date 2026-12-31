@@ -11,59 +11,72 @@ class _MemorySessionStore implements NeonAuthSessionStore {
   Future<String?> readCookie() async => cookie;
 
   @override
-  Future<void> writeCookie(String value) async { cookie = value; }
+  Future<void> writeCookie(String value) async {
+    cookie = value;
+  }
 
   @override
-  Future<void> clearCookie() async { cookie = null; }
+  Future<void> clearCookie() async {
+    cookie = null;
+  }
 }
 
 void main() {
-  test('persists native session cookie and sends it when restoring session',
-      () async {
-    final store = _MemorySessionStore();
-    final requests = <({Uri uri, Map<String, String> headers})>[];
+  test(
+    'persists native session cookie and sends it when restoring session',
+    () async {
+      final store = _MemorySessionStore();
+      final requests = <({Uri uri, Map<String, String> headers})>[];
 
-    Future<PlatformHttpResponse> request(
-      Uri uri, {
-      required String method,
-      required Map<String, String> headers,
-      String? body,
-      required bool withCredentials,
-    }) async {
-      requests.add((uri: uri, headers: Map.of(headers)));
-      if (uri.path.endsWith('/sign-in/email')) {
-        expect(jsonDecode(body!)['email'], 'student@example.com');
+      Future<PlatformHttpResponse> request(
+        Uri uri, {
+        required String method,
+        required Map<String, String> headers,
+        String? body,
+        required bool withCredentials,
+      }) async {
+        requests.add((uri: uri, headers: Map.of(headers)));
+        if (uri.path.endsWith('/sign-in/email')) {
+          expect(jsonDecode(body!)['email'], 'student@example.com');
+          return const PlatformHttpResponse(
+            statusCode: 200,
+            body:
+                '{"redirect":false,"token":"session-token","user":{"id":"user-1","email":"student@example.com","name":"Student","emailVerified":true}}',
+            headers: {
+              'set-cookie': [
+                '__Secure-neon-auth.session_token=opaque-session; Path=/; HttpOnly; Secure; SameSite=None',
+              ],
+            },
+          );
+        }
         return const PlatformHttpResponse(
           statusCode: 200,
-          body: '{"redirect":false,"token":"session-token","user":{"id":"user-1","email":"student@example.com","name":"Student","emailVerified":true}}',
-          headers: {
-            'set-cookie': [
-              '__Secure-neon-auth.session_token=opaque-session; Path=/; HttpOnly; Secure; SameSite=None'
-            ],
-          },
+          body:
+              '{"session":{"id":"session-1"},"user":{"id":"user-1","email":"student@example.com","name":"Student","emailVerified":true}}',
         );
       }
-      return const PlatformHttpResponse(
-        statusCode: 200,
-        body: '{"session":{"id":"session-1"},"user":{"id":"user-1","email":"student@example.com","name":"Student","emailVerified":true}}',
+
+      final auth = NeonAuthDataSource(
+        request: request,
+        sessionStore: store,
+        baseUrl: 'https://auth.example.test/auth',
+        webMode: false,
       );
-    }
 
-    final auth = NeonAuthDataSource(
-      request: request,
-      sessionStore: store,
-      baseUrl: 'https://auth.example.test/auth',
-      webMode: false,
-    );
+      await auth.signIn(
+        email: ' Student@Example.com ',
+        password: 'correct horse',
+      );
+      expect(store.cookie, '__Secure-neon-auth.session_token=opaque-session');
 
-    await auth.signIn(email: ' Student@Example.com ', password: 'correct horse');
-    expect(store.cookie, '__Secure-neon-auth.session_token=opaque-session');
-
-    final session = await auth.getSession();
-    expect(session?['user']['id'], 'user-1');
-    expect(requests.last.headers['Cookie'],
-        '__Secure-neon-auth.session_token=opaque-session');
-  });
+      final session = await auth.getSession();
+      expect(session?['user']['id'], 'user-1');
+      expect(
+        requests.last.headers['Cookie'],
+        '__Secure-neon-auth.session_token=opaque-session',
+      );
+    },
+  );
 
   test('sends and verifies the configured email verification OTP', () async {
     final store = _MemorySessionStore();
@@ -115,7 +128,8 @@ void main() {
       cookieHeaderSent = headers.containsKey('Cookie');
       return const PlatformHttpResponse(
         statusCode: 200,
-        body: '{"session":{"id":"session-1","token":"jwt-token"},"user":{"id":"user-1","email":"student@example.com"}}',
+        body:
+            '{"session":{"id":"session-1","token":"jwt-token"},"user":{"id":"user-1","email":"student@example.com"}}',
       );
     }
 
@@ -134,15 +148,17 @@ void main() {
 
   test('surfaces safe Neon Auth error messages', () async {
     final auth = NeonAuthDataSource(
-      request: (_, {
-        required method,
-        required Map<String, String> headers,
-        body,
-        required bool withCredentials,
-      }) async => const PlatformHttpResponse(
-        statusCode: 401,
-        body: '{"message":"Invalid email or password"}',
-      ),
+      request:
+          (
+            _, {
+            required method,
+            required Map<String, String> headers,
+            body,
+            required bool withCredentials,
+          }) async => const PlatformHttpResponse(
+            statusCode: 401,
+            body: '{"message":"Invalid email or password"}',
+          ),
       sessionStore: _MemorySessionStore(),
       baseUrl: 'https://auth.example.test/auth',
       webMode: false,
@@ -153,8 +169,11 @@ void main() {
       throwsA(
         isA<NeonAuthException>()
             .having((error) => error.statusCode, 'statusCode', 401)
-            .having((error) => error.message, 'message',
-                'Invalid email or password'),
+            .having(
+              (error) => error.message,
+              'message',
+              'Invalid email or password',
+            ),
       ),
     );
   });
@@ -185,53 +204,64 @@ void main() {
     expect(requestedPaths, ['/auth/get-session']);
   });
 
-  test('reads the Neon JWT from the get-session response header when present',
-      () async {
-    final auth = NeonAuthDataSource(
-      request: (_, {
-        required String method,
-        required Map<String, String> headers,
-        String? body,
-        required bool withCredentials,
-      }) async => const PlatformHttpResponse(
-        statusCode: 200,
-        body: '{"session":{"id":"session-1"},"user":{"id":"user-1"}}',
-        headers: {'set-auth-jwt': ['header-jwt']},
-      ),
-      sessionStore: _MemorySessionStore(),
-      baseUrl: 'https://auth.example.test/auth',
-      webMode: false,
-    );
+  test(
+    'reads the Neon JWT from the get-session response header when present',
+    () async {
+      final auth = NeonAuthDataSource(
+        request:
+            (
+              _, {
+              required String method,
+              required Map<String, String> headers,
+              String? body,
+              required bool withCredentials,
+            }) async => const PlatformHttpResponse(
+              statusCode: 200,
+              body: '{"session":{"id":"session-1"},"user":{"id":"user-1"}}',
+              headers: {
+                'set-auth-jwt': ['header-jwt'],
+              },
+            ),
+        sessionStore: _MemorySessionStore(),
+        baseUrl: 'https://auth.example.test/auth',
+        webMode: false,
+      );
 
-    expect(await auth.getAccessToken(), 'header-jwt');
-  });
+      expect(await auth.getAccessToken(), 'header-jwt');
+    },
+  );
 
-  test('reuses the JWT from get-session response without a duplicate request',
-      () async {
-    var requestCount = 0;
-    final auth = NeonAuthDataSource(
-      request: (_, {
-        required String method,
-        required Map<String, String> headers,
-        String? body,
-        required bool withCredentials,
-      }) async {
-        requestCount++;
-        return const PlatformHttpResponse(
-          statusCode: 200,
-          body: '{"session":{"id":"session-1"},"user":{"id":"user-1"}}',
-          headers: {'set-auth-jwt': ['header-jwt']},
-        );
-      },
-      sessionStore: _MemorySessionStore(),
-      baseUrl: 'https://auth.example.test/auth',
-      webMode: false,
-    );
+  test(
+    'reuses the JWT from get-session response without a duplicate request',
+    () async {
+      var requestCount = 0;
+      final auth = NeonAuthDataSource(
+        request:
+            (
+              _, {
+              required String method,
+              required Map<String, String> headers,
+              String? body,
+              required bool withCredentials,
+            }) async {
+              requestCount++;
+              return const PlatformHttpResponse(
+                statusCode: 200,
+                body: '{"session":{"id":"session-1"},"user":{"id":"user-1"}}',
+                headers: {
+                  'set-auth-jwt': ['header-jwt'],
+                },
+              );
+            },
+        sessionStore: _MemorySessionStore(),
+        baseUrl: 'https://auth.example.test/auth',
+        webMode: false,
+      );
 
-    final session = await auth.getSession();
-    expect(session?['session']['token'], 'header-jwt');
-    expect(await auth.getAccessToken(session: session), 'header-jwt');
-    expect(requestCount, 1);
-  });
-
+      final session = await auth.getSession();
+      expect(session?['session']['token'], 'header-jwt');
+      expect(await auth.getAccessToken(session: session), 'header-jwt');
+      expect(requestCount, 1);
+    },
+  );
 }

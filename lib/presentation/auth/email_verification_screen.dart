@@ -112,9 +112,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     Text(
                       'أدخل رمز التحقق',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -146,7 +145,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         _message!,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: _messageIsError ? colors.error : colors.primary,
+                          color: _messageIsError
+                              ? colors.error
+                              : colors.primary,
                         ),
                       ),
                     ],

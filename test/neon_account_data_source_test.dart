@@ -20,7 +20,8 @@ void main() {
       expect(withCredentials, isFalse);
       return const PlatformHttpResponse(
         statusCode: 200,
-        body: '{"user":{"id":"profile-1","displayName":"Admin","email":"admin@example.com","role":"admin"}}',
+        body:
+            '{"user":{"id":"profile-1","displayName":"Admin","email":"admin@example.com","role":"admin"}}',
       );
     }
 
@@ -37,22 +38,30 @@ void main() {
 
   test('rejects unauthenticated profile requests', () async {
     final source = NeonAccountDataSource(
-      request: (_, {
-        required String method,
-        required Map<String, String> headers,
-        String? body,
-        required bool withCredentials,
-      }) async => const PlatformHttpResponse(
-        statusCode: 401,
-        body: '{"error":{"code":"unauthorized","message":"Sign-in is required."}}',
-      ),
+      request:
+          (
+            _, {
+            required String method,
+            required Map<String, String> headers,
+            String? body,
+            required bool withCredentials,
+          }) async => const PlatformHttpResponse(
+            statusCode: 401,
+            body:
+                '{"error":{"code":"unauthorized","message":"Sign-in is required."}}',
+          ),
       baseUrl: 'https://api.example.test',
     );
 
     await expectLater(
       source.getProfile('expired-token'),
-      throwsA(isA<NeonAccountException>()
-          .having((error) => error.statusCode, 'statusCode', 401)),
+      throwsA(
+        isA<NeonAccountException>().having(
+          (error) => error.statusCode,
+          'statusCode',
+          401,
+        ),
+      ),
     );
   });
 }

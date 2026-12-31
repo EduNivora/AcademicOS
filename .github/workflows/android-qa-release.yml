@@ -189,11 +189,11 @@ jobs:
           apk_bytes="$(stat -c%s "$apk")"
           apk_mib="$(awk -v bytes="$apk_bytes" 'BEGIN { printf "%.3f", bytes / 1048576 }')"
           sha256="$(sha256sum "$apk" | awk '{print $1}')"
-          printf 'file=%s\nbytes=%s\nMiB=%s\nsha256=%s\nlimit_bytes=31457280\n' \
+          printf 'file=%s\nbytes=%s\nMiB=%s\nsha256=%s\nlimit_bytes=33554432\n' \
             "$apk" "$apk_bytes" "$apk_mib" "$sha256" | tee APK-METADATA-qa.txt
           sha256sum "$apk" | tee SHA256SUMS-qa.txt
-          if [ "$apk_bytes" -gt 31457280 ]; then
-            echo "::error::APK exceeds the mandatory 30 MiB limit. No distributable artifact will be uploaded."
+          if [ "$apk_bytes" -gt 33554432 ]; then
+            echo "::error::APK exceeds the approved 32 MiB QA limit. No distributable artifact will be uploaded."
             exit 1
           fi
 

@@ -105,7 +105,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     _HelpCategoryData(
       id: 'profile',
       icon: Icons.person_outline_rounded,
-      color: Colors.teal,
+      color: Color(0xFF0284C7),
       title: LocalizedCopy(
         ar: 'إدارة الملف الشخصي والمظهر',
         en: 'Profile & Preferences',
@@ -562,80 +562,86 @@ class _HelpCategoryCard extends StatelessWidget {
 
     return EduSurfaceCard(
       padding: EdgeInsets.zero,
-      child: Theme(
-        data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          key: PageStorageKey<String>(
-            '${category.id}_${initiallyExpanded ? 'open' : 'closed'}',
-          ),
-          initiallyExpanded: initiallyExpanded,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          leading: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: category.color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: PageStorageKey<String>(
+              '${category.id}_${initiallyExpanded ? 'open' : 'closed'}',
             ),
-            child: Icon(category.icon, color: category.color, size: 22),
-          ),
-          title: Text(
-            category.title.resolve(isArabic),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              fontSize: 15.5,
+            initiallyExpanded: initiallyExpanded,
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 6,
             ),
-          ),
-          subtitle: Text(
-            category.subtitle.resolve(isArabic),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: mutedText,
-              fontSize: 12.5,
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            leading: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: category.color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(category.icon, color: category.color, size: 22),
             ),
-          ),
-          children: [
-            Divider(color: borderColor, height: 18),
-            ...category.items.asMap().entries.map((entry) {
-              final itemIndex = entry.key;
-              final item = entry.value;
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: itemIndex == category.items.length - 1 ? 0 : 10,
-                ),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: innerSurface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: borderColor),
+            title: Text(
+              category.title.resolve(isArabic),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                fontSize: 15.5,
+              ),
+            ),
+            subtitle: Text(
+              category.subtitle.resolve(isArabic),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: mutedText,
+                fontSize: 12.5,
+              ),
+            ),
+            children: [
+              Divider(color: borderColor, height: 18),
+              ...category.items.asMap().entries.map((entry) {
+                final itemIndex = entry.key;
+                final item = entry.value;
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: itemIndex == category.items.length - 1 ? 0 : 10,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.question.resolve(isArabic),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: innerSurface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.question.resolve(isArabic),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item.answer.resolve(isArabic),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: answerColor,
-                          fontSize: 13,
-                          height: 1.6,
+                        const SizedBox(height: 6),
+                        Text(
+                          item.answer.resolve(isArabic),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: answerColor,
+                            fontSize: 13,
+                            height: 1.6,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
-          ],
+                );
+              }),
+            ],
+          ),
         ),
       ),
     );

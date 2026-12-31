@@ -171,7 +171,7 @@ class _TermsTab extends StatelessWidget {
         const SizedBox(height: 12),
         _LegalSectionCard(
           icon: Icons.update_rounded,
-          iconColor: Colors.teal,
+          iconColor: const Color(0xFF0284C7),
           title: isArabic
               ? '5. التحديثات والمراجعة القانونية'
               : '5. Updates & Legal Review',

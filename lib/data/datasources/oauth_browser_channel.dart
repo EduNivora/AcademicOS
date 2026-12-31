@@ -21,7 +21,7 @@ class MethodChannelOAuthBrowserLauncher implements OAuthBrowserLauncher {
   void Function()? _onCustomTabClosed;
 
   MethodChannelOAuthBrowserLauncher({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(channelName) {
+    : _channel = channel ?? const MethodChannel(channelName) {
     _channel.setMethodCallHandler(_handleNativeCall);
   }
 

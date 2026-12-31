@@ -67,7 +67,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          isAr ? 'حذف البيانات الأكاديمية المحلية؟' : 'Delete local academic data?',
+          isAr
+              ? 'حذف البيانات الأكاديمية المحلية؟'
+              : 'Delete local academic data?',
         ),
         content: Text(
           isAr
@@ -107,25 +109,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
         await txn.delete('academic_terms');
       });
 
-      final notificationsCancelled =
-          await NotificationService.instance.cancelAllNotifications();
+      final notificationsCancelled = await NotificationService.instance
+          .cancelAllNotifications();
       try {
         await widget.onDataCleared?.call();
       } catch (refreshError, refreshStackTrace) {
-        debugPrint('Refreshing home after data clear failed: $refreshError\\n$refreshStackTrace');
+        debugPrint(
+          'Refreshing home after data clear failed: $refreshError\\n$refreshStackTrace',
+        );
       }
 
       if (!mounted) return;
       final successMessage = isAr
           ? (notificationsCancelled
-              ? 'تم حذف البيانات الأكاديمية وإلغاء التذكيرات المحلية.'
-              : 'تم حذف البيانات الأكاديمية، لكن تعذر إلغاء بعض التذكيرات.')
+                ? 'تم حذف البيانات الأكاديمية وإلغاء التذكيرات المحلية.'
+                : 'تم حذف البيانات الأكاديمية، لكن تعذر إلغاء بعض التذكيرات.')
           : (notificationsCancelled
-              ? 'Academic data deleted and local reminders cancelled.'
-              : 'Academic data deleted, but some reminders could not be cancelled.');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(successMessage)),
-      );
+                ? 'Academic data deleted and local reminders cancelled.'
+                : 'Academic data deleted, but some reminders could not be cancelled.');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(successMessage)));
     } catch (error, stackTrace) {
       debugPrint('Clearing local academic data failed: $error\n$stackTrace');
       if (!mounted) return;

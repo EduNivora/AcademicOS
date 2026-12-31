@@ -59,10 +59,10 @@ class NeonAuthDataSource {
     required NeonAuthSessionStore sessionStore,
     String baseUrl = EdunivoraApiConfig.authBaseUrl,
     bool? webMode,
-  })  : _request = request ?? platformRequest,
-        _sessionStore = sessionStore,
-        _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), ''),
-        _webMode = webMode ?? kIsWeb;
+  }) : _request = request ?? platformRequest,
+       _sessionStore = sessionStore,
+       _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), ''),
+       _webMode = webMode ?? kIsWeb;
 
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
@@ -71,22 +71,30 @@ class NeonAuthDataSource {
     required String email,
     required String password,
   }) {
-    return _send('/sign-up/email', method: 'POST', body: {
-      'name': name.trim(),
-      'email': email.trim().toLowerCase(),
-      'password': password,
-    });
+    return _send(
+      '/sign-up/email',
+      method: 'POST',
+      body: {
+        'name': name.trim(),
+        'email': email.trim().toLowerCase(),
+        'password': password,
+      },
+    );
   }
 
   Future<Map<String, dynamic>> signIn({
     required String email,
     required String password,
   }) {
-    return _send('/sign-in/email', method: 'POST', body: {
-      'email': email.trim().toLowerCase(),
-      'password': password,
-      'rememberMe': true,
-    });
+    return _send(
+      '/sign-in/email',
+      method: 'POST',
+      body: {
+        'email': email.trim().toLowerCase(),
+        'password': password,
+        'rememberMe': true,
+      },
+    );
   }
 
   /// Initiates Neon Auth's OAuth redirect flow for Google and returns the
@@ -116,7 +124,8 @@ class NeonAuthDataSource {
       extraHeaders: {'Origin': origin},
       includeStoredCookie: false,
       onResponse: (response) {
-        for (final header in response.headers['set-cookie'] ?? const <String>[]) {
+        for (final header
+            in response.headers['set-cookie'] ?? const <String>[]) {
           final pair = header.split(';').first.trim();
           final sep = pair.indexOf('=');
           if (sep <= 0) continue;
@@ -130,7 +139,9 @@ class NeonAuthDataSource {
     );
 
     if (result == null) {
-      throw const FormatException('Neon Auth returned an empty OAuth response.');
+      throw const FormatException(
+        'Neon Auth returned an empty OAuth response.',
+      );
     }
     final rawUrl = result['url'];
     if (rawUrl is! String || rawUrl.trim().isEmpty) {
@@ -138,7 +149,9 @@ class NeonAuthDataSource {
     }
     final authorizationUrl = Uri.tryParse(rawUrl.trim());
     if (authorizationUrl == null || authorizationUrl.scheme != 'https') {
-      throw StateError('Neon Auth returned an invalid OAuth authorization URL.');
+      throw StateError(
+        'Neon Auth returned an invalid OAuth authorization URL.',
+      );
     }
     if (!_webMode && challengeCookies.isEmpty) {
       throw StateError('Neon Auth did not issue a session challenge cookie.');
@@ -187,20 +200,22 @@ class NeonAuthDataSource {
   }
 
   Future<Map<String, dynamic>> sendEmailVerificationOtp(String email) {
-    return _send('/email-otp/send-verification-otp', method: 'POST', body: {
-      'email': email.trim().toLowerCase(),
-      'type': 'email-verification',
-    });
+    return _send(
+      '/email-otp/send-verification-otp',
+      method: 'POST',
+      body: {'email': email.trim().toLowerCase(), 'type': 'email-verification'},
+    );
   }
 
   Future<Map<String, dynamic>> verifyEmailOtp({
     required String email,
     required String otp,
   }) {
-    return _send('/email-otp/verify-email', method: 'POST', body: {
-      'email': email.trim().toLowerCase(),
-      'otp': otp.trim(),
-    });
+    return _send(
+      '/email-otp/verify-email',
+      method: 'POST',
+      body: {'email': email.trim().toLowerCase(), 'otp': otp.trim()},
+    );
   }
 
   Future<Map<String, dynamic>?> getSession() async {
@@ -226,9 +241,7 @@ class NeonAuthDataSource {
     return result;
   }
 
-  Future<String?> getAccessToken({
-    Map<String, dynamic>? session,
-  }) async {
+  Future<String?> getAccessToken({Map<String, dynamic>? session}) async {
     final providedSession = session?['session'];
     if (providedSession is Map) {
       final bodyToken = providedSession['token'];
@@ -289,9 +302,7 @@ class NeonAuthDataSource {
     bool includeStoredCookie = true,
     void Function(PlatformHttpResponse response)? onResponse,
   }) async {
-    final headers = <String, String>{
-      'Accept': 'application/json',
-    };
+    final headers = <String, String>{'Accept': 'application/json'};
     if (body != null) {
       headers['Content-Type'] = 'application/json';
     }

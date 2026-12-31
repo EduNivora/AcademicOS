@@ -23,7 +23,8 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   Future<bool> verifyCredentials(String username, String password) async {
     final storedUsername = await _secureStorageService.getAuthUsername();
     final storedHash = await _secureStorageService.getPasswordHash();
-    if (storedUsername == null || storedHash == null ||
+    if (storedUsername == null ||
+        storedHash == null ||
         storedUsername != username) {
       return false;
     }
@@ -37,8 +38,10 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     } else {
       final legacySalt = await _secureStorageService.getPasswordSalt();
       if (legacySalt == null) return false;
-      final legacyHash =
-          _secureStorageService.hashPassword(password, legacySalt);
+      final legacyHash = _secureStorageService.hashPassword(
+        password,
+        legacySalt,
+      );
       success = _secureStorageService.constantTimeEquals(
         legacyHash,
         storedHash,
@@ -46,8 +49,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       if (success) {
         // Upgrade before activating the session. If persistence fails, the
         // legacy verifier remains stored and no authenticated session starts.
-        final upgraded =
-            await _secureStorageService.createPasswordVerifier(password);
+        final upgraded = await _secureStorageService.createPasswordVerifier(
+          password,
+        );
         await _secureStorageService.savePasswordHash(upgraded);
       }
     }
@@ -65,7 +69,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     String? email,
     String? displayName,
   }) async {
-    final verifier = await _secureStorageService.createPasswordVerifier(password);
+    final verifier = await _secureStorageService.createPasswordVerifier(
+      password,
+    );
     // Close any existing session before changing identity credentials.
     // A partial secure-storage write must never leave a previous session live.
     await _secureStorageService.saveAuthSessionActive(false);
@@ -89,8 +95,8 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       email: googleData['email'],
       displayName: googleData['name'] ?? username,
       isGoogleLinked: googleData['id'] != null,
-      isBiometricEnabled:
-          await _secureStorageService.isAppLockBiometricEnabled(),
+      isBiometricEnabled: await _secureStorageService
+          .isAppLockBiometricEnabled(),
       createdAt: DateTime.now(),
     );
   }

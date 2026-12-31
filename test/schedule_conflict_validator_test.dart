@@ -24,10 +24,7 @@ void main() {
     });
 
     test('rejects zero-length or reversed time ranges', () {
-      for (final range in [
-        ('09:00', '09:00'),
-        ('10:00', '09:00'),
-      ]) {
+      for (final range in [('09:00', '09:00'), ('10:00', '09:00')]) {
         final result = ScheduleConflictValidator.validate(
           day: 'الأحد',
           startTime: range.$1,

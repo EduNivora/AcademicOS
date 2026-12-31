@@ -9,10 +9,8 @@ import '../models/announcement.dart';
 
 typedef AnnouncementGet = Future<String> Function(Uri uri);
 typedef AnnouncementPost = Future<void> Function(Uri uri);
-typedef AnnouncementAuthenticatedPost = Future<void> Function(
-  Uri uri,
-  String accessToken,
-);
+typedef AnnouncementAuthenticatedPost =
+    Future<void> Function(Uri uri, String accessToken);
 
 class AnnouncementRepository {
   static const String _cacheKey = 'edunivora_public_announcements_v1';
@@ -33,11 +31,11 @@ class AnnouncementRepository {
     AnnouncementAuthenticatedPost? authenticatedPost,
     Future<String?> Function()? getAccessToken,
     String baseUrl = EdunivoraApiConfig.noticesBaseUrl,
-  })  : _get = get ?? platformGet,
-        _post = post ?? platformPost,
-        _authenticatedPost = authenticatedPost ?? _platformAuthenticatedPost,
-        _getAccessToken = getAccessToken,
-        _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  }) : _get = get ?? platformGet,
+       _post = post ?? platformPost,
+       _authenticatedPost = authenticatedPost ?? _platformAuthenticatedPost,
+       _getAccessToken = getAccessToken,
+       _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
 
   Uri _endpoint(String path) => Uri.parse('$_baseUrl$path');
 
@@ -71,9 +69,8 @@ class AnnouncementRepository {
 
       final announcements = (decoded['items'] as List)
           .map(
-            (item) => Announcement.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
+            (item) =>
+                Announcement.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList(growable: false);
 
@@ -108,9 +105,7 @@ class AnnouncementRepository {
     ).timeout(const Duration(seconds: 12));
   }
 
-  Future<void> _recordDeliveries(
-    List<Announcement> announcements,
-  ) async {
+  Future<void> _recordDeliveries(List<Announcement> announcements) async {
     String? accessToken;
     try {
       accessToken = await _getAccessToken?.call();
@@ -142,15 +137,13 @@ class AnnouncementRepository {
     }
   }
 
-  Future<void> _recordGuestDeliveries(
-    List<Announcement> announcements,
-  ) async {
+  Future<void> _recordGuestDeliveries(List<Announcement> announcements) async {
     Set<String> persistedIds;
     try {
       final preferences = await SharedPreferences.getInstance();
-      persistedIds = (preferences.getStringList(_guestDeliveredIdsKey) ??
-              const <String>[])
-          .toSet();
+      persistedIds =
+          (preferences.getStringList(_guestDeliveredIdsKey) ?? const <String>[])
+              .toSet();
     } catch (_) {
       persistedIds = <String>{};
     }
@@ -211,9 +204,8 @@ class AnnouncementRepository {
       if (decoded is! List) return null;
       return decoded
           .map(
-            (item) => Announcement.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
+            (item) =>
+                Announcement.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList(growable: false);
     } catch (_) {

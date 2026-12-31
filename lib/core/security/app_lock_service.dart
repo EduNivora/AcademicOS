@@ -30,7 +30,7 @@ class AppLockService {
     if (storedHash == null || storedHash.isEmpty) return false;
 
     var verified = false;
-    if (storedHash.startsWith('argon2id')) {
+    if (storedHash.startsWith('argon2id\$')) {
       verified = await _secureStorageService.verifyPasswordVerifier(
         pin,
         storedHash,
@@ -38,15 +38,15 @@ class AppLockService {
     } else {
       final legacySalt = await _secureStorageService.getAppLockPinSalt();
       if (legacySalt != null) {
-        final legacyHash =
-            _secureStorageService.hashPassword(pin, legacySalt);
+        final legacyHash = _secureStorageService.hashPassword(pin, legacySalt);
         verified = _secureStorageService.constantTimeEquals(
           legacyHash,
           storedHash,
         );
         if (verified) {
-          final upgraded =
-              await _secureStorageService.createPasswordVerifier(pin);
+          final upgraded = await _secureStorageService.createPasswordVerifier(
+            pin,
+          );
           await _secureStorageService.saveAppLockPinHash(upgraded);
         }
       }
@@ -70,7 +70,11 @@ class AppLockService {
     return _localAuthService.isBiometricAvailable();
   }
 
-  Future<bool> authenticateBiometric() {
+  Future<bool> authenticateBiometric() async {
+    final lockout = await getPinLockoutRemaining();
+    if (lockout != null && lockout > Duration.zero) {
+      return false;
+    }
     return _localAuthService.authenticate();
   }
 

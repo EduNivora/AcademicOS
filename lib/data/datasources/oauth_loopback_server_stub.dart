@@ -10,9 +10,9 @@ class StubOAuthLoopbackServer implements OAuthLoopbackServer {
     int port = EdunivoraApiConfig.oauthLoopbackPort,
     String callbackPath = EdunivoraApiConfig.oauthCallbackPath,
     String errorPath = EdunivoraApiConfig.oauthErrorPath,
-  })  : _port = port,
-        _callbackPath = callbackPath,
-        _errorPath = errorPath;
+  }) : _port = port,
+       _callbackPath = callbackPath,
+       _errorPath = errorPath;
 
   @override
   int get port => _port;

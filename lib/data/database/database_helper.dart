@@ -204,6 +204,9 @@ class DatabaseHelper {
 
   Future<void> _onConfigure(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON');
+    try {
+      await db.rawQuery('PRAGMA busy_timeout = 5000');
+    } catch (_) {}
     // PRAGMA journal_mode = WAL returns a result row. On Android's native
     // SQLiteDatabase.execSQL (used by sqflite's execute()), any statement that
     // returns rows throws SQLiteException. Use rawQuery() and guard gracefully
@@ -402,11 +405,18 @@ class DatabaseHelper {
     required List<String> actionNames,
   }) async {
     if (!{'cloud_plan', 'local_command', 'attachment'}.contains(source)) {
-      throw ArgumentError.value(source, 'source', 'Unsupported assistant run source.');
+      throw ArgumentError.value(
+        source,
+        'source',
+        'Unsupported assistant run source.',
+      );
     }
-    if (actionNames.isEmpty || actionNames.length > 10 ||
+    if (actionNames.isEmpty ||
+        actionNames.length > 10 ||
         actionNames.any((name) => name.trim().isEmpty)) {
-      throw ArgumentError('Assistant run must contain between 1 and 10 named actions.');
+      throw ArgumentError(
+        'Assistant run must contain between 1 and 10 named actions.',
+      );
     }
     final db = await database;
     final now = DateTime.now().toUtc().toIso8601String();
@@ -436,16 +446,30 @@ class DatabaseHelper {
     String? failureCode,
   }) async {
     const validStatuses = {
-      'preflighting', 'awaiting_confirmation', 'running',
-      'succeeded', 'failed', 'partial_failure', 'cancelled',
-      'rejected', 'interrupted',
+      'preflighting',
+      'awaiting_confirmation',
+      'running',
+      'succeeded',
+      'failed',
+      'partial_failure',
+      'cancelled',
+      'rejected',
+      'interrupted',
     };
     if (!validStatuses.contains(status)) {
-      throw ArgumentError.value(status, 'status', 'Unsupported assistant run status.');
+      throw ArgumentError.value(
+        status,
+        'status',
+        'Unsupported assistant run status.',
+      );
     }
     final terminal = {
-      'succeeded', 'failed', 'partial_failure', 'cancelled',
-      'rejected', 'interrupted',
+      'succeeded',
+      'failed',
+      'partial_failure',
+      'cancelled',
+      'rejected',
+      'interrupted',
     }.contains(status);
     final db = await database;
     final updated = await db.update(
@@ -454,7 +478,9 @@ class DatabaseHelper {
         'status': status,
         'failure_step': failureStep,
         'failure_code': failureCode,
-        'finished_at': terminal ? DateTime.now().toUtc().toIso8601String() : null,
+        'finished_at': terminal
+            ? DateTime.now().toUtc().toIso8601String()
+            : null,
       },
       where: 'id = ?',
       whereArgs: [runId],
@@ -472,16 +498,29 @@ class DatabaseHelper {
     String? failureCode,
   }) async {
     const validStatuses = {
-      'pending', 'running', 'succeeded', 'failed',
-      'skipped', 'cancelled', 'interrupted',
+      'pending',
+      'running',
+      'succeeded',
+      'failed',
+      'skipped',
+      'cancelled',
+      'interrupted',
     };
     if (!validStatuses.contains(status)) {
-      throw ArgumentError.value(status, 'status', 'Unsupported assistant step status.');
+      throw ArgumentError.value(
+        status,
+        'status',
+        'Unsupported assistant step status.',
+      );
     }
     final now = DateTime.now().toUtc().toIso8601String();
     final started = status == 'running';
     final terminal = {
-      'succeeded', 'failed', 'skipped', 'cancelled', 'interrupted',
+      'succeeded',
+      'failed',
+      'skipped',
+      'cancelled',
+      'interrupted',
     }.contains(status);
     final db = await database;
     final updated = await db.update(
@@ -497,7 +536,9 @@ class DatabaseHelper {
       whereArgs: [runId, stepIndex],
     );
     if (updated != 1) {
-      throw StateError('Assistant execution ledger step $stepIndex was not found.');
+      throw StateError(
+        'Assistant execution ledger step $stepIndex was not found.',
+      );
     }
   }
 
@@ -507,7 +548,11 @@ class DatabaseHelper {
     String? failureCode,
   }) async {
     if (!{'skipped', 'cancelled', 'interrupted'}.contains(status)) {
-      throw ArgumentError.value(status, 'status', 'Unsupported pending step status.');
+      throw ArgumentError.value(
+        status,
+        'status',
+        'Unsupported pending step status.',
+      );
     }
     final db = await database;
     await db.update(
@@ -575,7 +620,11 @@ class DatabaseHelper {
     int limit = 20,
   }) async {
     if (limit < 1 || limit > 100) {
-      throw ArgumentError.value(limit, 'limit', 'History limit must be 1..100.');
+      throw ArgumentError.value(
+        limit,
+        'limit',
+        'History limit must be 1..100.',
+      );
     }
     final db = await database;
     final runs = await db.query(
@@ -782,7 +831,14 @@ class DatabaseHelper {
     final db = await database;
     return db.query(
       _materialsTable,
-      columns: const ['id', 'course_id', 'title', 'file_path', 'file_type', 'created_at'],
+      columns: const [
+        'id',
+        'course_id',
+        'title',
+        'file_path',
+        'file_type',
+        'created_at',
+      ],
       orderBy: 'created_at DESC',
     );
   }
@@ -1007,7 +1063,11 @@ class DatabaseHelper {
 
       // Remove every dependent row in the same transaction so no orphan
       // references or attachment blobs remain if deletion fails midway.
-      await txn.delete(_materialsTable, where: 'course_id = ?', whereArgs: [id]);
+      await txn.delete(
+        _materialsTable,
+        where: 'course_id = ?',
+        whereArgs: [id],
+      );
       await txn.delete(scheduleTable, where: 'course_id = ?', whereArgs: [id]);
       await txn.delete(_examTable, where: 'course_id = ?', whereArgs: [id]);
       await txn.delete(_taskTable, where: 'course_id = ?', whereArgs: [id]);
@@ -1043,7 +1103,11 @@ class DatabaseHelper {
       await txn.delete(_taskTable, where: 'course_id = ?', whereArgs: [id]);
       await txn.delete(scheduleTable, where: 'course_id = ?', whereArgs: [id]);
       await txn.delete(_examTable, where: 'course_id = ?', whereArgs: [id]);
-      await txn.delete(_materialsTable, where: 'course_id = ?', whereArgs: [id]);
+      await txn.delete(
+        _materialsTable,
+        where: 'course_id = ?',
+        whereArgs: [id],
+      );
       final deletedCourses = await txn.delete(
         _courseTable,
         where: 'id = ?',
@@ -1135,11 +1199,13 @@ class DatabaseHelper {
     return db.transaction((txn) async {
       final insertedIds = <int>[];
       for (final schedule in schedules) {
-        insertedIds.add(await txn.insert(
-          scheduleTable,
-          schedule,
-          conflictAlgorithm: ConflictAlgorithm.abort,
-        ));
+        insertedIds.add(
+          await txn.insert(
+            scheduleTable,
+            schedule,
+            conflictAlgorithm: ConflictAlgorithm.abort,
+          ),
+        );
       }
       return insertedIds;
     });
@@ -1184,7 +1250,14 @@ class DatabaseHelper {
     final db = await database;
     return await db.query(
       _materialsTable,
-      columns: const ['id', 'course_id', 'title', 'file_path', 'file_type', 'created_at'],
+      columns: const [
+        'id',
+        'course_id',
+        'title',
+        'file_path',
+        'file_type',
+        'created_at',
+      ],
       where: 'course_id = ?',
       whereArgs: [courseId],
       orderBy: 'created_at DESC',

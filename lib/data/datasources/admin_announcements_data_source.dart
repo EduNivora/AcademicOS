@@ -20,8 +20,8 @@ class AdminAnnouncementsDataSource {
   AdminAnnouncementsDataSource({
     PlatformHttpRequest? request,
     String baseUrl = EdunivoraApiConfig.noticesBaseUrl,
-  })  : _request = request ?? platformRequest,
-        _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  }) : _request = request ?? platformRequest,
+       _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
 
   Future<Map<String, dynamic>> _call(
     String path, {

@@ -47,9 +47,12 @@ class _FakeAuthRepository implements AuthRepository {
   Future<String?> getCloudAccessToken() async => null;
 
   @override
-  Future<bool> registerLocalUser(String username, String password,
-          {String? email, String? displayName}) async =>
-      true;
+  Future<bool> registerLocalUser(
+    String username,
+    String password, {
+    String? email,
+    String? displayName,
+  }) async => true;
 
   @override
   Future<bool> loginWithGoogle() async => true;
@@ -102,8 +105,9 @@ class _FakeCourseRepository implements CourseRepository {
 }
 
 void main() {
-  testWidgets('App builds with provided use cases',
-      (WidgetTester tester) async {
+  testWidgets('App builds with provided use cases', (
+    WidgetTester tester,
+  ) async {
     final authRepo = _FakeAuthRepository();
     final taskRepo = _FakeTaskRepository();
     final courseRepo = _FakeCourseRepository();
@@ -114,12 +118,12 @@ void main() {
       registerLocalUser: RegisterLocalUserUseCase(authRepo),
       registerCloudUser: RegisterCloudUserUseCase(authRepo),
       verifyEmailOtp: VerifyEmailOtpUseCase(authRepo),
-      resendEmailVerificationOtp:
-          ResendEmailVerificationOtpUseCase(authRepo),
+      resendEmailVerificationOtp: ResendEmailVerificationOtpUseCase(authRepo),
       getCloudAccessToken: GetCloudAccessTokenUseCase(authRepo),
       loginWithGoogle: LoginWithGoogleUseCase(authRepo),
-      loginWithCachedGoogleAccount:
-          LoginWithCachedGoogleAccountUseCase(authRepo),
+      loginWithCachedGoogleAccount: LoginWithCachedGoogleAccountUseCase(
+        authRepo,
+      ),
       isLoggedIn: IsLoggedInUseCase(authRepo),
       getCurrentUser: GetCurrentUserUseCase(authRepo),
       logout: LogoutUseCase(authRepo),

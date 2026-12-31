@@ -18,10 +18,17 @@ class LoginWithEmailUseCase {
 class RegisterLocalUserUseCase {
   final AuthRepository repository;
   RegisterLocalUserUseCase(this.repository);
-  Future<bool> call(String username, String password,
-          {String? email, String? displayName}) =>
-      repository.registerLocalUser(username, password,
-          email: email, displayName: displayName);
+  Future<bool> call(
+    String username,
+    String password, {
+    String? email,
+    String? displayName,
+  }) => repository.registerLocalUser(
+    username,
+    password,
+    email: email,
+    displayName: displayName,
+  );
 }
 
 class RegisterCloudUserUseCase {
@@ -31,9 +38,11 @@ class RegisterCloudUserUseCase {
     required String name,
     required String email,
     required String password,
-  }) =>
-      repository.registerCloudUser(
-          name: name, email: email, password: password);
+  }) => repository.registerCloudUser(
+    name: name,
+    email: email,
+    password: password,
+  );
 }
 
 class VerifyEmailOtpUseCase {
